@@ -9,18 +9,21 @@ https://github.com/user-attachments/assets/12b98983-d6f9-4837-83bc-dde8d83b0335
 **Binsen** toma su nombre de la palabra japonesa **便箋 (*binsen*)**, que significa «papel de cartas» o «nota». Esa idea que se te ocurre en la calle, una tarea pendiente o un fragmento que quieres guardar: ya no hace falta enviártelo por mensaje a ti mismo ni abrir una app de notas pesada. Cuando vuelvas al Mac, ya estará pegado en tu escritorio.
 
 ```text
-Atajo «Binsen» en el iPhone
+Atajo «Binsen» en el iPhone (hoja de compartir / botón de acción / texto desde una foto)
   ├─ recomendado: se añade a la lista de Recordatorios «Binsen» ──▶ iCloud, en segundos
   └─ versión antigua: se guarda como .txt ──▶ iCloud Drive/Atajos/Binsen
                         └─ Binsen, en segundo plano en el Mac, recibe el texto
-                              ├─ crea en silencio una nota nueva en Stickies y escribe el texto
-                              └─ marca el recordatorio como completado; el archivo va a Binsen/已处理 (se borra a los 7 días)
+                              ├─ crea en silencio una nota nueva en Stickies y escribe el texto (! + #etiqueta al principio: color y añadir)
+                              ├─ marca el recordatorio como completado ──▶ el iPhone avisa «已贴到 Mac ✓»
+                              └─ el archivo va a Binsen/已处理; el texto original se borra a los 7 días
 ```
 
 ## Por qué existe
 
 * **Totalmente nativo**: escribe directamente en la app **Stickies** integrada en macOS, no en una ventana flotante que la imita.
 * **Sin interrupciones**: todo ocurre en segundo plano y nunca roba el foco de la ventana activa, así que puedes seguir escribiendo en el Mac. Las notas nuevas se colocan desde la esquina superior derecha hacia abajo, sin tapar las que ya tienes. Si Stickies no está abierta, Binsen la inicia y reutiliza la nota en blanco que crea al arrancar, sin dejar notas vacías de más.
+* **Confirmación de entrega**: al enviar, el iPhone te avisa «已贴到 Mac ✓» (pegado en el Mac); si el Mac está dormido, te lo dice y la nota se pega al despertar, sin perder nada.
+* **Etiquetas al vuelo**: empieza con `!` para una nota rosa, `+` para añadir a la nota anterior o `#trabajo` para colorearla por etiqueta.
 * **No toca tu portapapeles**: ni lo lee ni lo modifica.
 * **No deja rastro**: el texto original que ya se pegó se borra de iCloud a los 7 días.
 * **Cero dependencias externas**: sin servidor, sin registro de cuenta y sin puertos de red abiertos; todo se sincroniza a través de tu propio iCloud (Recordatorios o iCloud Drive).
@@ -74,14 +77,21 @@ La primera vez que se ejecuta la prueba, macOS pide permiso de control. Basta co
 
 Recomendamos la versión con **Recordatorios**: se sincroniza al instante y, en las pruebas, la nota tardó unos 10 segundos en aparecer en el Mac.
 
-👉 **[Añadir el atajo «Binsen»](https://www.icloud.com/shortcuts/54ba2387d2b54ceebe1437aef3b34d47)**
+En el iPhone, abre un enlace de abajo en Safari, descarga el archivo, ábrelo y toca **Añadir atajo**:
 
-Solo hace dos cosas: muestra un campo de texto y añade lo que escribas a la lista de Recordatorios «Binsen». Después de añadirlo, ábrelo una vez: si la lista no es «Binsen», vuelve a elegirla (aparece sola cuando instalas Binsen en el Mac).
+👉 **[Atajo «Binsen»](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
+
+* **Cómo enviar**: en cualquier app, selecciona texto o una página web → Compartir → **Binsen**. Si lo ejecutas directamente (botón de acción, pantalla de inicio, Siri), te pide que escribas.
+* **Confirmación de entrega**: cuando el Mac pega la nota recibes el aviso `已贴到 Mac ✓` (pegado en el Mac). Si no se pega en unos 30 segundos verás `Mac 可能在睡眠，醒来后会自动补上` (puede que el Mac esté dormido; se pegará al despertar). El texto ya está guardado en Recordatorios, así que no se pierde.
+
+👉 **[Atajo «Binsen 拍照» (texto desde una foto)](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**: haces una foto → se reconoce el texto → lo revisas o corriges → aparece en el Mac, con la misma confirmación. Útil para pizarras, listas en papel o texto de otra pantalla.
+
+Los dos atajos usan la lista de Recordatorios «Binsen», que aparece sola al instalar Binsen en el Mac. Sus avisos están en chino simplificado.
 
 💡 **Truco**: si tu iPhone tiene **botón de acción**, ve a `Ajustes → Botón de acción → Atajo` y elige **Binsen**; así podrás pegar una nota con solo pulsar el botón lateral. También puedes añadirlo como widget de la pantalla de bloqueo o activarlo con «Tocar atrás».
 
 <details>
-<summary>¿Prefieres crearlo a mano?</summary>
+<summary>¿Prefieres crearlo a mano? (sin confirmación ni hoja de compartir)</summary>
 
 1. Abre la app **Atajos**, toca **＋** arriba a la derecha y llámalo `Binsen`.
 2. Añade la acción **Solicitar entrada** con el tipo «Texto».
@@ -99,6 +109,20 @@ O créalo a mano: **Solicitar entrada** (Texto) → **Guardar archivo** (conteni
 
 > Atención: el iPhone a menudo no sube enseguida a iCloud los archivos que guarda el atajo; muchas veces la subida no empieza hasta que abres la app Archivos, así que puede tardar de minutos a horas. El Mac sigue vigilando esta carpeta, así que el atajo antiguo sigue funcionando.
 </details>
+
+## Comandos al principio del texto (opcional)
+
+Empieza el texto con uno de estos símbolos y Binsen hará lo que indica; el símbolo no aparece en la nota:
+
+| Escribes | Qué pasa |
+| :--- | :--- |
+| `! Entregar el informe a las 9` | La nota nueva sale **rosa**, para que lo urgente destaque (también vale el `！` de ancho completo) |
+| `+ una cosa más` | En vez de crear otra nota, el texto se **añade** al final de la última nota que creó Binsen (si esa nota se cerró, se crea una nueva) |
+| `#trabajo La reunión pasa al jueves` | La nota se **colorea según la etiqueta**: `#work` azul, `#life` verde, `#study` morado; cualquier otra etiqueta recibe siempre el mismo color entre azul / verde / morado / gris (puedes elegirlo en Ajustes avanzados). Deja un espacio después de la etiqueta |
+
+Se pueden combinar, por ejemplo `! #trabajo …` o `+ #study …`. Un signo más seguido de un número (`+34 600…`) y los títulos de Markdown (`# Título`) se pegan tal cual.
+
+> **Sobre los colores**: Stickies no puede cambiar el color de una nota mientras está en segundo plano, así que Binsen espera una pausa (5 segundos sin usar teclado ni ratón), pasa Stickies al frente durante medio segundo para poner el color y vuelve a la app anterior. Mientras escribes o usas una app a pantalla completa, espera; y también lo completa cuando tú mismo cambias a Stickies. Cuando envías desde el iPhone normalmente no estás usando el Mac, así que ocurre al momento.
 
 ## Ajustes avanzados
 
@@ -125,6 +149,12 @@ defaults write io.github.qinov5.binsen NotePlacement cascade
 # Si cambiaste RemindersList a una lista tuya, esa lista solo se limpia si defines este valor
 defaults write io.github.qinov5.binsen KeepDays -int 30
 
+# Desactivar los comandos al principio del texto (! + #etiqueta se pegan tal cual)
+defaults write io.github.qinov5.binsen PrefixCommands -bool false
+
+# Elegir el color de una etiqueta (yellow blue green pink purple gray)
+defaults write io.github.qinov5.binsen TagColors -dict trabajo blue compras green
+
 # Reiniciar el servicio en segundo plano para aplicar los cambios
 launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 ```
@@ -138,6 +168,8 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 | Las notas enviadas con el Mac cerrado o en reposo no aparecen | Un Mac en reposo no puede crear notas; al despertar, iCloud termina de sincronizar y la nota suele aparecer sola en unas decenas de segundos |
 | Con el atajo antiguo (Guardar archivo), no llega hasta que abro la app Archivos | El iPhone no sube enseguida los archivos que guarda el atajo. Cambia al atajo con Recordatorios descrito más arriba |
 | Con el Mac despierto y el texto ya enviado desde el iPhone, aún tarda minutos | Lo más probable es que un proxy o una VPN esté bloqueando las notificaciones push de iCloud y el Mac no se entere de los cambios. Si usas Shadowrocket, Clash u otra herramienta que configura un proxy del sistema, añade `*.push.apple.com` y `17.0.0.0/8` a su lista de exclusiones (skip-proxy) |
+| La confirmación dice que el Mac puede estar dormido, pero está despierto | Esta vez iCloud fue lento (más de unos 30 segundos). No se pierde nada: la nota aparece en Stickies cuando llega. Si pasa a menudo, revisa la fila del proxy |
+| Una nota con `!` o `#etiqueta` no cambió de color | Mientras usas el Mac o una app a pantalla completa, el color espera a una pausa (ver «Comandos al principio del texto»). El registro dice `等你停手后再标成…` (esperando) y `已补上颜色` (color aplicado) |
 | El registro dice `没有控制「便笺」的权限` (sin permiso para controlar Stickies) | Consulta «Conceder permiso de control» más arriba |
 | El registro dice `提醒事项：没有访问权限` (sin permiso para Recordatorios) | Ve a `Ajustes del Sistema → Privacidad y seguridad → Recordatorios`, activa Binsen y ejecuta `launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen` |
 | Tras crear la nota, el foco no vuelve a la ventana anterior | Comprueba primero el permiso; si sigue ocurriendo, abre un Issue con la línea del registro que empieza por `焦点没能还给…` |
@@ -159,6 +191,8 @@ El script solo elimina la app en segundo plano y su inicio automático. **La car
 * **Canal de Recordatorios**: con EventKit vigila los cambios en la lista «Binsen» (y además pide una actualización cada minuto); al leer un recordatorio nuevo lo pega como nota y lo marca como completado. Los Recordatorios se sincronizan con CloudKit, así que el iPhone los sube al instante; en cambio, los archivos que guarda el atajo dependen de cuándo decida subirlos iCloud Drive.
 * **Descarga bajo demanda**: un `.txt` recién sincronizado desde el iPhone puede ser, en el Mac, solo un marcador de posición todavía sin descargar. El programa activa la descarga bajo demanda con `setiopolicy_np` y, si el archivo aún no está listo, la solicita con `brctl download`. La lectura se hace en un hilo en segundo plano, así que un archivo que tarda en descargarse no retrasa a los demás.
 * **Escritura invisible**: tras leer el texto, usa la API de accesibilidad para pulsar «Nueva nota» (`⌘N`) en el menú de Stickies y escribir el contenido, sin activar la ventana de Stickies. Si Stickies no está abierta, la inicia en segundo plano y escribe en su nota inicial en blanco. Sin permiso, recurre a `NSPerformService("Make Sticky", …)` e intenta devolver el foco.
+* **Confirmación de entrega**: tras añadir el recordatorio, el atajo comprueba cada 2 segundos si quedan pendientes en la lista «Binsen». Cuando Binsen pega la nota la marca como completada, iCloud lo sincroniza con el iPhone y el atajo avisa «已贴到 Mac ✓»; si tras 15 comprobaciones sigue pendiente, avisa de que el Mac puede estar dormido.
+* **Comandos al principio**: antes de escribir, Binsen interpreta `!`, `+` y `#etiqueta`. «+» busca la última nota que creó (guarda su primera línea, así que la encuentra incluso tras reiniciar) y añade el texto al final en una línea nueva. El color se pone con el menú «Color» de Stickies (`⌘1`–`⌘6`), que solo funciona con Stickies al frente; por eso la pasa al frente un instante.
 * **Colocación y limpieza**: una vez escrita la nota, la mueve con la API de accesibilidad al primer hueco libre de la esquina superior derecha (cuando una columna se llena empieza otra a la izquierda; si todo está ocupado, las escalona en esa esquina). El texto original pegado se guarda 7 días y después se borra solo de la carpeta 已处理 y de Recordatorios.
 * **Paquetes listos**: al publicar un Release, GitHub Actions compila una versión universal (Apple silicon e Intel) y la adjunta como Binsen.zip; es lo que descarga el comando de instalación de una línea.
 
@@ -167,6 +201,8 @@ Sources/main.swift           lógica de vigilancia y escritura (un solo archivo,
 Info.plist                   configuración de la app en segundo plano sin interfaz
 Binsen.entitlements          permisos declarados al firmar y notarizar con Developer ID
 Icon/                        icono de la app (AppIcon.svg es el original; se elige el .icns según la versión de macOS)
+shortcuts/                   atajos del iPhone «Binsen» y «Binsen 拍照» (firmados, listos para importar)
+scripts/shortcuts.py         script que genera esos dos atajos
 install.sh                   descarga o compilación, instalación, inicio automático y prueba de extremo a extremo (se puede repetir para actualizar)
 uninstall.sh                 elimina la app y el servicio de inicio automático
 scripts/package.sh           crea el paquete universal para publicar

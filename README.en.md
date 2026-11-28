@@ -12,6 +12,8 @@ Named after the Japanese word **便箋 (*binsen*, stationery pad)**, Binsen brid
 
 * **Truly Native**: Writes directly into Apple's built-in **Stickies.app**, not a custom floating-window clone.
 * **Zero Interruption**: Never steals window focus while you're typing on your Mac. New notes stack down from the top-right corner of the screen instead of covering the ones you already have. If Stickies isn't running yet, Binsen launches it quietly and reuses its default blank note—leaving zero extra blank notes behind.
+* **Delivery Receipts**: After sending, your iPhone tells you **Pasted to Mac ✓**—or that the Mac seems to be asleep and the note will be pasted when it wakes. Nothing gets lost.
+* **Quick Tags**: Start a message with `!` for a pink note, `+` to append to the previous note, or `#work` to color it by tag.
 * **Hands Off Your Clipboard**: Leaves your system pasteboard completely untouched.
 * **Self-Cleaning**: Once pasted, the original text is deleted from iCloud after 7 days.
 * **Pure iCloud Sync**: No server, no sign-up, no network listeners. Everything stays in your own iCloud (Reminders or iCloud Drive).
@@ -58,12 +60,21 @@ Allow Binsen to control **Stickies** only:
 
 The **Reminders** version is recommended: reminders sync right away, and in testing a note showed up on the Mac about 10 seconds after it was sent.
 
-Open **[Add the Binsen Shortcut](https://www.icloud.com/shortcuts/54ba2387d2b54ceebe1437aef3b34d47)** on your iPhone. It shows a text prompt and adds what you type to the **Binsen** reminders list. After adding it, open the shortcut once: if the list isn't **Binsen**, pick it again (the list appears once Binsen is installed on your Mac).
+On your iPhone, open a link below in Safari, download the file, open it and tap **Add Shortcut**:
 
-*(Tip: bind it to your iPhone's **Action Button** for instant one-press capture.)*
+**[Binsen shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
+
+* **Sending**: select text or a web page in any app → Share → **Binsen**. Run it directly (Action Button, Home Screen, Siri) and it asks you to type.
+* **Delivery receipt**: once the Mac has pasted the note you get a notification, `已贴到 Mac ✓` (pasted to Mac). If it isn't pasted within about 30 seconds you see `Mac 可能在睡眠，醒来后会自动补上` (the Mac may be asleep; it will be pasted when it wakes). The text is already saved in Reminders, so nothing is lost.
+
+**[Binsen 拍照 (photo) shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**: take a photo → the text is recognized → check or edit it → it lands on your Mac, with the same delivery receipt. Handy for whiteboards, paper lists and text on another screen.
+
+Both shortcuts use the **Binsen** reminders list, which appears once Binsen is installed on your Mac. Their prompts and notifications are in Simplified Chinese.
+
+*(Tip: bind **Binsen** to your iPhone's **Action Button** for instant one-press capture.)*
 
 <details>
-<summary>Prefer to build it yourself?</summary>
+<summary>Prefer to build it yourself? (no receipt or Share Sheet)</summary>
 
 1. **Ask for Input** (`Text`)
 2. **Add New Reminder** — Reminder: *Provided Input*, List: **Binsen** (if it isn't there yet, open the Reminders app once so it syncs)
@@ -76,6 +87,20 @@ Open **[Add the older Binsen Shortcut](https://www.icloud.com/shortcuts/22b6bb3e
 
 > The iPhone often doesn't upload files saved by Shortcuts right away; the upload may not start until you open the Files app, so notes can be minutes or hours late. The Mac still watches this folder, so the older shortcut keeps working.
 </details>
+
+## Prefix Commands (optional)
+
+Start your text with one of these and Binsen acts on it; the symbol itself doesn't end up on the note:
+
+| You send | What happens |
+| :--- | :--- |
+| `! Report due 9am` | The new note turns **pink**, so urgent things stand out (the full-width `！` works too) |
+| `+ one more thing` | Instead of a new note, the text is **appended** to the last note Binsen created (if that note was closed, a new one is created) |
+| `#work Standup moved to Thursday` | The note is **colored by tag**: `#work` blue, `#life` green, `#study` purple; any other tag always gets the same one of blue / green / purple / gray (you can pick colors in Settings). Put a space after the tag |
+
+They can be combined, e.g. `! #work …` or `+ #study …`. A plus sign followed directly by a digit (`+1 555…`) and Markdown headings (`# Title`) are pasted as is.
+
+> **About colors**: Stickies can't change a note's color while it's in the background, so Binsen waits for a pause (no keyboard or mouse input for 5 seconds), brings Stickies to the front for about half a second to set the color, then switches back. While you're typing or using a full-screen app it waits, and it also catches up whenever you switch to Stickies yourself. When you send from your iPhone you're usually not using the Mac, so it happens right away.
 
 ## Maintenance
 
@@ -102,6 +127,12 @@ defaults write io.github.qinov5.binsen UseReminders -bool false
 # cascade offsets each one down and to the right from Stickies' default spot; off leaves them where Stickies puts them
 defaults write io.github.qinov5.binsen NotePlacement cascade
 
+# Turn off prefix commands (! + #tag are pasted as is)
+defaults write io.github.qinov5.binsen PrefixCommands -bool false
+
+# Pick colors for tags (yellow blue green pink purple gray)
+defaults write io.github.qinov5.binsen TagColors -dict work blue groceries green
+
 # Days to keep the original text after pasting; then files in 已处理 and completed reminders are deleted (default 7; 0 = keep forever)
 # If RemindersList points at a list of your own, that list is only cleaned when you set this explicitly
 defaults write io.github.qinov5.binsen KeepDays -int 30
@@ -116,6 +147,8 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 * **Notes sent while the Mac was closed or asleep**: a sleeping Mac can't create notes. Once it wakes, iCloud catches up and the note is pasted on its own, usually within tens of seconds.
 * **With the older Save File shortcut, notes don't arrive until you open the Files app**: the iPhone doesn't upload files saved by Shortcuts right away. Switch to the Reminders version above.
 * **Still slow with the Mac awake and the note already sent**: a proxy or VPN is probably blocking iCloud push notifications, so the Mac never hears about the change. If Shadowrocket, Clash or a similar tool sets a system proxy, add `*.push.apple.com` and `17.0.0.0/8` to its skip-proxy list.
+* **The receipt says the Mac may be asleep, but it's awake**: iCloud was slow this time (over about 30 seconds). Nothing is lost—the note shows up in Stickies once it arrives. If it happens often, check the proxy note above.
+* **A note sent with `!` or `#tag` didn't change color**: while you're using the Mac or a full-screen app, coloring waits for a pause (see Prefix Commands). The log says `等你停手后再标成…` (waiting) and `已补上颜色` (color applied).
 * **The log says `提醒事项：没有访问权限` (no Reminders access)**: enable Binsen under *System Settings → Privacy & Security → Reminders*, then run `launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen`.
 
 ## License

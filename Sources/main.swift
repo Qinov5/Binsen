@@ -15,7 +15,7 @@ import CoreServices
 import EventKit
 import Foundation
 
-let appVersion = "0.7.1"
+let appVersion = "0.8.0"
 let bundleID = "io.github.qinov5.binsen"
 let stickiesBundleID = "com.apple.Stickies"
 let archiveFolderName = "已处理"
@@ -61,6 +61,11 @@ var notePlacement: String { (settings.string(forKey: "NotePlacement") ?? "").low
 /// 已处理的原文保留几天，到期自动删除（iCloud 云盘「已处理」里的文件、提醒事项列表里已完成的条目）；0 = 一直保留
 /// 改：defaults write io.github.qinov5.binsen KeepDays -int 30
 var keepDays: Int { settings.object(forKey: "KeepDays") == nil ? 7 : max(0, settings.integer(forKey: "KeepDays")) }
+
+/// 文字开头的指令：!（或！）标成粉色 · +（或＋）追加到上一张 Binsen 便笺 · #标签 + 空格 按标签上色；可以叠加，如「! #工作 明早交报告」
+/// 关闭：defaults write io.github.qinov5.binsen PrefixCommands -bool false
+/// 指定标签颜色：defaults write io.github.qinov5.binsen TagColors -dict 工作 blue 买菜 green（yellow blue green pink purple gray，也可以写中文）
+var prefixCommands: Bool { settings.object(forKey: "PrefixCommands") as? Bool ?? true }
 
 // MARK: - 日志  ~/Library/Logs/Binsen.log
 
@@ -138,18 +143,239 @@ enum Power {
 
 // MARK: - 新建便笺
 
+// MARK: - 文字开头的指令
+
+/// 便笺「颜色」菜单里的六种颜色；rawValue 就是菜单快捷键 ⌘1…⌘6，不依赖界面语言
+enum NoteColor: Int, CaseIterable {
+    case yellow = 1, blue, green, pink, purple, gray
+
+    var label: String { ["黄色", "蓝色", "绿色", "粉色", "紫色", "灰色"][rawValue - 1] }
+
+    static func named(_ name: String) -> NoteColor? {
+        switch name.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "yellow", "黄", "黄色": return .yellow
+        case "blue", "蓝", "蓝色": return .blue
+        case "green", "绿", "绿色": return .green
+        case "pink", "粉", "粉色", "粉红", "粉红色", "red", "红", "红色": return .pink
+        case "purple", "紫", "紫色": return .purple
+        case "gray", "grey", "灰", "灰色": return .gray
+        default: return nil
+        }
+    }
+
+    static let builtInTags: [String: NoteColor] = ["工作": .blue, "work": .blue, "生活": .green, "life": .green,
+                                                   "学习": .purple, "學習": .purple, "study": .purple]
+
+    /// 标签的颜色：TagColors 里指定的 > 内置的几个常用标签 > 按标签名固定分到蓝/绿/紫/灰（粉色留给「!」）
+    static func forTag(_ tag: String) -> NoteColor {
+        let key = tag.lowercased()
+        if let map = settings.dictionary(forKey: "TagColors") {
+            for (name, value) in map where name.lowercased() == key {
+                if let value = value as? String, let color = named(value) { return color }
+            }
+        }
+        if let color = builtInTags[key] { return color }
+        var hash: UInt32 = 2_166_136_261                     // FNV-1a：每次运行结果都一样（Swift 的 hashValue 不是）
+        for byte in key.utf8 { hash = (hash ^ UInt32(byte)) &* 16_777_619 }
+        let palette: [NoteColor] = [.blue, .green, .purple, .gray]
+        return palette[Int(hash % UInt32(palette.count))]
+    }
+}
+
+/// 解析文字开头的指令。只有指令、没有正文，或关掉了 PrefixCommands 时，按原文贴
+struct NoteRequest {
+    var text: String
+    var color: NoteColor?
+    var append = false
+    var commands: [String] = []
+
+    var logSuffix: String { commands.isEmpty ? "" : "（指令 \(commands.joined(separator: " "))）" }
+
+    init(_ raw: String) {
+        text = raw
+        guard prefixCommands else { return }
+        var rest = Substring(raw)
+        var urgent = false, append = false
+        var tag: String?
+        var found: [String] = []
+        scanning: while true {
+            rest = rest.drop { $0 == " " || $0 == "\u{3000}" || $0 == "\t" }
+            guard let first = rest.first else { break }
+            switch first {
+            case "!", "！":
+                urgent = true
+                found.append("!")
+                rest = rest.dropFirst()
+            case "+", "＋":
+                if let next = rest.dropFirst().first, next.isNumber { break scanning }   // 「+86 …」这类电话号码不算
+                append = true
+                found.append("+")
+                rest = rest.dropFirst()
+            case "#", "＃":
+                let name = rest.dropFirst().prefix { !$0.isWhitespace }
+                let after = rest.dropFirst(1 + name.count)
+                // 标签后面要空格或换行再接正文；「# 标题」（Markdown）、「#1」这类不算
+                guard !name.isEmpty, name.count <= 20, after.first?.isWhitespace == true,
+                      !name.allSatisfy(\.isNumber), !name.contains("#"), !name.contains("＃") else { break scanning }
+                tag = String(name)
+                found.append("#" + name)
+                rest = after
+            default:
+                break scanning
+            }
+        }
+        let body = rest.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !found.isEmpty, !body.isEmpty else { return }
+        text = body
+        self.append = append
+        color = urgent ? .pink : tag.map(NoteColor.forTag)
+        commands = found
+    }
+}
+
+/// 给便笺上色。便笺在后台时，「颜色」菜单找不到要改哪一张（只有在前台的 App 才有当前窗口），
+/// 所以要把便笺短暂切到前台、按菜单、再切回原来的 App。为了不打扰你：
+/// 你最近几秒还在用这台 Mac（打字、动鼠标）或正在用全屏 App 时先不切，等你停手、或你自己切到便笺时再补上颜色。
+enum NoteColorizer {
+    struct Job {
+        let window: AXUIElement
+        let color: NoteColor
+        let added = Date()
+    }
+    static var jobs: [Job] = []
+    static let idleNeeded: TimeInterval = 5
+
+    /// 记下要上的颜色并尽量马上上色，返回接在日志后面的说明
+    static func request(_ color: NoteColor, for window: AXUIElement) -> String {
+        jobs.removeAll { CFEqual($0.window, window) }
+        jobs.append(Job(window: window, color: color))
+        flush(current: window)
+        let waiting = jobs.contains { CFEqual($0.window, window) }
+        return waiting ? "，等你停手后再标成\(color.label)" : "，标成\(color.label)"
+    }
+
+    /// 离上一次键盘、鼠标操作过了多少秒
+    static var idleSeconds: TimeInterval {
+        CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+    }
+
+    static func frontIsFullScreen() -> Bool {
+        guard let front = NSWorkspace.shared.frontmostApplication,
+              let raw = StickiesAX.attribute(AXUIElementCreateApplication(front.processIdentifier), "AXFocusedWindow"),
+              CFGetTypeID(raw) == AXUIElementGetTypeID() else { return false }
+        return (StickiesAX.attribute(raw as! AXUIElement, "AXFullScreen") as? Bool) == true
+    }
+
+    /// 能上色就上色，返回是否都上好了。current：刚新建的那张，它的结果由调用方写进日志
+    @discardableResult
+    static func flush(current: AXUIElement? = nil) -> Bool {
+        guard !jobs.isEmpty else { return true }
+        guard let pid = StickyMaker.stickiesApp?.processIdentifier, StickiesAX.canControl(pid) else { return false }
+        let open = StickiesAX.windows(pid)
+        jobs.removeAll { job in !open.contains { CFEqual($0, job.window) } || Date().timeIntervalSince(job.added) > 24 * 3600 }
+        guard !jobs.isEmpty else { return true }
+
+        let previous = NSWorkspace.shared.frontmostApplication
+        let stickiesInFront = previous?.processIdentifier == pid
+        var keep: AXUIElement?
+        if stickiesInFront {
+            guard idleSeconds >= 1.5 else { return false }          // 你正在便笺里打字，等一下
+            keep = open.first { (StickiesAX.attribute($0, "AXMain") as? Bool) == true }
+        } else {
+            guard idleSeconds >= idleNeeded, !frontIsFullScreen() else { return false }
+            _ = StickiesAX.set(AXUIElementCreateApplication(pid), "AXFrontmost", true as AnyObject)
+        }
+        defer { if !stickiesInFront, let previous { StickyMaker.bringBack(previous) } }
+        guard stickiesInFront || StickyMaker.waitUntil(1.5, { NSWorkspace.shared.frontmostApplication?.processIdentifier == pid }) else {
+            return false
+        }
+
+        var finished: [Job] = []
+        for job in jobs {
+            _ = StickiesAX.set(job.window, "AXMain", true as AnyObject)
+            guard StickyMaker.waitUntil(0.5, { (StickiesAX.attribute(job.window, "AXMain") as? Bool) == true }),
+                  StickiesAX.pressMenuItem(pid, key: String(job.color.rawValue), modifiers: 0) else { continue }
+            finished.append(job)
+            if current.map({ !CFEqual($0, job.window) }) ?? true { logLine("已补上颜色：\(job.color.label)") }
+        }
+        StickyMaker.waitUntil(0.15) { false }                        // 让便笺处理完菜单再切走
+        jobs.removeAll { job in finished.contains { CFEqual($0.window, job.window) } }
+        if let keep { _ = StickiesAX.set(keep, "AXMain", true as AnyObject) }
+        return jobs.isEmpty
+    }
+}
+
+/// Binsen 最后新建的那张便笺，「+」追加时用。窗口引用只在本次运行有效，
+/// 所以另外存下它的第一行：便笺或 Binsen 重启后，按第一行把它找回来
+enum LastNote {
+    static var window: AXUIElement?
+    static let key = "LastNoteFirstLine"
+
+    static func firstLine(_ text: String) -> String {
+        String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix { $0 != "\n" && $0 != "\r" }.prefix(40))
+    }
+
+    static func remember(_ window: AXUIElement, text: String) {
+        Self.window = window
+        settings.set(firstLine(text), forKey: key)
+    }
+
+    static func find(pid: pid_t) -> AXUIElement? {
+        let windows = StickiesAX.windows(pid)
+        if let saved = Self.window, windows.contains(where: { CFEqual($0, saved) }) { return saved }
+        guard let line = settings.string(forKey: key), !line.isEmpty else { return nil }
+        return windows.first { candidate in
+            guard let area = StickiesAX.textArea(in: candidate),
+                  let value = StickiesAX.attribute(area, "AXValue") as? String else { return false }
+            return firstLine(value) == line
+        }
+    }
+}
+
 enum StickyMaker {
     /// 便笺 App 在 Info.plist 里登记的服务名是 "Make Sticky"，菜单里显示的是「Make New Sticky Note / 新建便笺」。
     static let serviceNames = ["Make Sticky", "Make New Sticky Note"]
     static var askedForAccessibility = false
 
-    static func make(_ text: String) -> Bool {
+    static func make(_ raw: String) -> Bool {
+        let request = NoteRequest(raw)
         let previous = NSWorkspace.shared.frontmostApplication
-        // 首选：通过「便笺」自己的菜单新建并写入。不把便笺调到前台，也不会多出空白便笺（需要允许 Binsen 控制「便笺」）。
-        var ok = viaAccessibility(text)
-        if !ok { ok = viaService(text) || viaUIScripting(text) }
+        var ok = request.append && appendToLastNote(request)
+        if !ok {
+            // 首选：通过「便笺」自己的菜单新建并写入。不把便笺调到前台，也不会多出空白便笺（需要允许 Binsen 控制「便笺」）。
+            if let made = viaAccessibility(request.text) {
+                ok = true
+                let placed = NotePlacer.place(made.window, pid: made.pid)
+                let colored = request.color.map { NoteColorizer.request($0, for: made.window) } ?? ""
+                logLine(made.how + placed + colored + request.logSuffix)
+                LastNote.remember(made.window, text: request.text)
+            } else {
+                ok = viaService(request.text) || viaUIScripting(request.text)
+                if ok, !request.commands.isEmpty { logLine("（这次用的是备用方式，指令 \(request.commands.joined(separator: " ")) 没有生效）") }
+            }
+        }
         if ok, restoreFocus { giveFocusBack(to: previous) }
         return ok
+    }
+
+    /// 「+」：在上一张 Binsen 便笺末尾另起一行追加；找不到它（被关掉了）或写不进去就返回 false，改为新建一张
+    static func appendToLastNote(_ request: NoteRequest) -> Bool {
+        let wasRunning = stickiesApp != nil
+        guard let app = wasRunning ? stickiesApp : launchStickies() else { return false }
+        let pid = app.processIdentifier
+        guard waitUntil(wasRunning ? 0.3 : 5, { StickiesAX.canControl(pid) }) else { return false }
+        if !wasRunning { StickiesAX.waitForWindowsToSettle(pid) }
+        guard let window = LastNote.find(pid: pid) else {
+            logLine("「+」没找到上一张 Binsen 便笺（可能已经关掉了），改为新建一张")
+            return false
+        }
+        guard StickiesAX.append(request.text, to: window) else {
+            logLine("「+」没能写进上一张便笺，改为新建一张")
+            return false
+        }
+        let colored = request.color.map { NoteColorizer.request($0, for: window) } ?? ""
+        logLine("已追加到上一张 Binsen 便笺" + colored + request.logSuffix)
+        return true
     }
 
     static var stickiesApp: NSRunningApplication? {
@@ -185,23 +411,22 @@ enum StickyMaker {
         return stickiesApp
     }
 
-    static func viaAccessibility(_ text: String) -> Bool {
+    static func viaAccessibility(_ text: String) -> (window: AXUIElement, pid: pid_t, how: String)? {
         let wasRunning = stickiesApp != nil
-        guard let app = wasRunning ? stickiesApp : launchStickies() else { return false }
+        guard let app = wasRunning ? stickiesApp : launchStickies() else { return nil }
         let pid = app.processIdentifier
 
         // 刚启动的便笺要过一会儿才响应辅助功能，多等几秒，别过早判成「没权限」
         guard waitUntil(wasRunning ? 0.3 : 5, { StickiesAX.canControl(pid) }) else {
             requestPermissionOnce()
-            return false
+            return nil
         }
 
         if !wasRunning {
             // 便笺刚启动：等它把上次的便笺都摆出来，再优先写进它自带的那张空白便笺，免得多出一张空白
             StickiesAX.waitForWindowsToSettle(pid)
             if let filled = StickiesAX.fillBlankNote(pid: pid, text: text) {
-                logLine("已写进便笺启动时自带的空白便笺" + NotePlacer.place(filled, pid: pid))
-                return true
+                return (filled, pid, "已写进便笺启动时自带的空白便笺")
             }
         }
 
@@ -209,18 +434,17 @@ enum StickyMaker {
         let before = StickiesAX.windows(pid)
         guard waitUntil(wasRunning ? 0.3 : 3, { StickiesAX.pressNewNote(pid) }) else {
             logLine("便笺的菜单还没准备好，改用系统服务")
-            return false
+            return nil
         }
         guard let created = StickiesAX.waitForNewWindow(pid, excluding: before, timeout: 3) else {
             logLine("便笺已新建，但读不到新窗口，改用系统服务")
-            return false
+            return nil
         }
         guard waitUntil(1.5, { StickiesAX.write(text, into: created, isNewNote: true) }) else {
             logLine("新便笺已建好，但没能写入文字")
-            return false
+            return nil
         }
-        logLine("已通过便笺菜单新建并写入" + NotePlacer.place(created, pid: pid))
-        return true
+        return (created, pid, "已通过便笺菜单新建并写入")
     }
 
     /// 没有控制「便笺」的权限时，每个新版本只弹一次系统授权提示
@@ -299,6 +523,15 @@ enum StickyMaker {
     }
 
     static let neverRefocus: Set<String> = [stickiesBundleID, "com.apple.loginwindow", "com.apple.ScreenSaver.Engine"]
+
+    /// 上色时把便笺短暂切到了前台，马上切回原来的 App
+    static func bringBack(_ app: NSRunningApplication) {
+        guard !app.isTerminated, !neverRefocus.contains(app.bundleIdentifier ?? ""), app.processIdentifier != getpid() else { return }
+        _ = StickiesAX.set(AXUIElementCreateApplication(app.processIdentifier), "AXFrontmost", true as AnyObject)
+        if !waitUntil(0.6, { NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier }) {
+            giveFocusBack(to: app)
+        }
+    }
 
     /// 把焦点还给原来的 App。
     /// 有辅助功能权限时，直接把它设为前台（最可靠）；
@@ -411,6 +644,23 @@ enum StickiesAX {
         let wrote = set(area, "AXSelectedText", text as CFString) || set(area, "AXValue", text as CFString)
         let after = (attribute(area, "AXValue") as? String) ?? ""
         return wrote && after.contains(probe)
+    }
+
+    /// 在便笺末尾另起一行追加文字，原有内容和格式不动。以读回来的内容为准判断成没成，避免重复追加
+    static func append(_ text: String, to window: AXUIElement) -> Bool {
+        guard let area = textArea(in: window) else { return false }
+        let current = (attribute(area, "AXValue") as? String) ?? ""
+        let length = (current as NSString).length
+        var range = CFRange(location: length, length: 0)
+        guard let value = AXValueCreate(.cfRange, &range), set(area, "AXSelectedTextRange", value) else { return false }
+        let addition = (current.isEmpty || current.hasSuffix("\n") ? "" : "\n") + text
+        _ = set(area, "AXSelectedText", addition as CFString)
+        let tail = String(text.suffix(10)).trimmingCharacters(in: .whitespacesAndNewlines)
+        return StickyMaker.waitUntil(1) {
+            let after = (attribute(area, "AXValue") as? String) ?? ""
+            return (after as NSString).length > length
+                && after.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix(tail)
+        }
     }
 
     /// 写进第一张空白便笺，返回那张便笺的窗口
@@ -1111,6 +1361,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.inbox.scan()
+            if !NoteColorizer.jobs.isEmpty { NoteColorizer.flush() }
             self.ticks += 1
             if self.ticks % 30 == 0 {
                 self.reminders?.refresh()
@@ -1139,6 +1390,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             logLine("Mac 已唤醒" + (slept.map { "（睡了 \(durationText($0))）" } ?? ""))
             self?.inbox.scanSoon()
             self?.reminders?.refresh()
+        }
+        _ = center.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { note in
+            let activated = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard activated?.bundleIdentifier == stickiesBundleID, !NoteColorizer.jobs.isEmpty else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { NoteColorizer.flush() }
         }
         for name in [NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
             _ = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.inbox.scanSoon() }
@@ -1184,6 +1440,10 @@ if let i = arguments.firstIndex(of: "--test") {
     let text = i + 1 < arguments.count ? arguments[i + 1] : "Binsen 自检 \(logDateFormatter.string(from: Date()))"
     let ok = StickyMaker.make(text)
     print(ok ? "OK" : "FAILED")
+    if !NoteColorizer.jobs.isEmpty {
+        print("你正在用这台 Mac，颜色等你停手 5 秒后再上（最多等 30 秒）…")
+        StickyMaker.waitUntil(30) { NoteColorizer.flush() }
+    }
     RunLoop.main.run(until: Date().addingTimeInterval(2.5))
     exit(ok ? 0 : 1)
 }
@@ -1195,11 +1455,13 @@ if let i = arguments.firstIndex(of: "--remind") {
     exit(ok ? 0 : 1)
 }
 
-// 只保留一个常驻实例，避免同一条内容被贴两次
-let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
-    .filter { $0.processIdentifier != getpid() }
-if !others.isEmpty {
-    logLine("已有实例在运行（pid \(others[0].processIdentifier)），本次退出")
+// 只保留一个常驻实例，避免同一条内容被贴两次。
+// 用文件锁判断：--test、--remind 这类一次性命令不拿锁，常驻实例启动时碰上它们也不会误以为「已有实例」而退出
+let lockFD = open(home.appendingPathComponent("Library/Caches/\(bundleID).lock").path, O_CREAT | O_RDWR, 0o644)
+if lockFD < 0 || flock(lockFD, LOCK_EX | LOCK_NB) != 0 {
+    let other = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        .first { $0.processIdentifier != getpid() }
+    logLine("已有常驻实例在运行" + (other.map { "（pid \($0.processIdentifier)）" } ?? "") + "，本次退出")
     exit(0)
 }
 
