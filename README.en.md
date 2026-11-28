@@ -13,7 +13,7 @@ Named after the Japanese word **便箋 (*binsen*, stationery pad)**, Binsen brid
 * **Truly Native**: Writes directly into Apple's built-in **Stickies.app**, not a custom floating-window clone.
 * **Zero Interruption**: Never steals window focus while you're typing on your Mac. New notes stack down from the top-right corner of the screen instead of covering the ones you already have. If Stickies isn't running yet, Binsen launches it quietly and reuses its default blank note—leaving zero extra blank notes behind.
 * **Hands Off Your Clipboard**: Leaves your system pasteboard completely untouched.
-* **Self-Cleaning**: Once pasted, the original text is deleted from iCloud after 30 days.
+* **Self-Cleaning**: Once pasted, the original text is deleted from iCloud after 7 days.
 * **Pure iCloud Sync**: No server, no sign-up, no network listeners. Everything stays in your own iCloud (Reminders or iCloud Drive).
 * **Auditable & Minimal**: A single dependency-free Swift file.
 
@@ -102,9 +102,9 @@ defaults write io.github.qinov5.binsen UseReminders -bool false
 # cascade offsets each one down and to the right from Stickies' default spot; off leaves them where Stickies puts them
 defaults write io.github.qinov5.binsen NotePlacement cascade
 
-# Days to keep the original text after pasting; then files in 已处理 and completed reminders are deleted (default 30; 0 = keep forever)
+# Days to keep the original text after pasting; then files in 已处理 and completed reminders are deleted (default 7; 0 = keep forever)
 # If RemindersList points at a list of your own, that list is only cleaned when you set this explicitly
-defaults write io.github.qinov5.binsen KeepDays -int 7
+defaults write io.github.qinov5.binsen KeepDays -int 30
 
 # Restart the background service to apply changes
 launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen

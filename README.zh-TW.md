@@ -14,14 +14,14 @@ iPhone 捷徑「Binsen」
   └─ 舊版：存成 .txt ──▶ iCloud 雲碟/捷徑/Binsen
                         └─ Mac 背景常駐的 Binsen 收到新內容
                               ├─ 靜默在「便條紙」中新增一張並寫入內容
-                              └─ 提醒事項標記為已完成；檔案歸檔至 Binsen/已处理（30 天後自動刪除）
+                              └─ 提醒事項標記為已完成；檔案歸檔至 Binsen/已处理（7 天後自動刪除）
 ```
 
 ## 為什麼做它
 
 * **純正原生**：直接寫入 macOS 內建的「便條紙」App，不是第三方仿製的浮動視窗。
 * **零打擾寫入**：全程在背景操作，不搶走目前視窗的焦點，在 Mac 上打字不會被突然打斷；新便條從螢幕右上角依序往下排，不會蓋住已有的便條；若「便條紙」尚未執行，會自動沿用它啟動時自帶的預設空白便條，絕不多留一張廢紙。
-* **乾淨無痕**：完全不讀寫、不汙染系統剪貼板；貼出後的原文 30 天後自動從 iCloud 刪除。
+* **乾淨無痕**：完全不讀寫、不汙染系統剪貼板；貼出後的原文 7 天後自動從 iCloud 刪除。
 * **零外部依賴**：不需要伺服器、不需要註冊帳號、不開放任何網路連接埠，只用你自己的 iCloud（提醒事項或 iCloud 雲碟）同步。
 * **極簡透明**：核心邏輯只有單一 Swift 檔案，沒有任何第三方依賴，程式碼一目了然。
 
@@ -119,9 +119,9 @@ defaults write io.github.qinov5.binsen UseReminders -bool false
 # 新便條的位置：預設從螢幕右上角往下排、不蓋住已有便條；在便條紙預設位置依序往右下錯開用 cascade，不移動用 off
 defaults write io.github.qinov5.binsen NotePlacement cascade
 
-# 已貼出的原文保留幾天：到期自動刪除「已处理」裡的檔案和提醒事項裡的已完成項目（預設 30；0 = 一直保留）
+# 已貼出的原文保留幾天：到期自動刪除「已处理」裡的檔案和提醒事項裡的已完成項目（預設 7；0 = 一直保留）
 # RemindersList 改成你自己的列表時，只有設定了這一項才會清理那個列表
-defaults write io.github.qinov5.binsen KeepDays -int 7
+defaults write io.github.qinov5.binsen KeepDays -int 30
 
 # 修改設定後重新啟動背景服務
 launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
@@ -157,7 +157,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | z
 * **提醒事項通道**：透過 EventKit 監聽「Binsen」列表的變化（另外每分鐘主動重新整理一次），讀到新的提醒事項後貼成便條，再標記為已完成。提醒事項走 CloudKit，iPhone 會立即上傳；捷徑存下的檔案則要等 iCloud 雲碟擇機上傳。
 * **按需下載雲端檔案**：剛從 iPhone 同步過來的 `.txt` 在 Mac 上可能只是尚未下載的佔位檔。程式透過 `setiopolicy_np` 開啟按需下載，遇到尚未就緒的檔案還會主動呼叫 `brctl download` 觸發下載。讀取在背景執行緒進行，某個檔案下載較慢，也不會耽誤其他便條。
 * **無感寫入**：讀取文字後，透過輔助使用介面直接觸發便條紙選單列的「新增便條」（`⌘N`）並填入內容，全程不啟用便條紙視窗；若便條紙未在執行，則在背景靜默啟動並直接寫入它的初始空白便條；若未獲授權，則平順降級至 `NSPerformService("Make Sticky", …)` 並盡量歸還焦點。
-* **擺放與清理**：新便條寫好後，透過輔助使用介面移到螢幕右上角的空位（一欄排滿就往左再排一欄，都滿了就在右上角依序錯開）。貼出後的原文保留 30 天，之後自動從「已处理」資料夾和提醒事項中刪除。
+* **擺放與清理**：新便條寫好後，透過輔助使用介面移到螢幕右上角的空位（一欄排滿就往左再排一欄，都滿了就在右上角依序錯開）。貼出後的原文保留 7 天，之後自動從「已处理」資料夾和提醒事項中刪除。
 * **打包發佈**：發佈 Release 時，GitHub Actions 會編譯 Apple 晶片與 Intel 通用版本，打包成 Binsen.zip 附在 Release 上，一行安裝指令下載的就是它。
 
 ```text

@@ -14,14 +14,14 @@ iPhone 快捷指令「Binsen」
   └─ 旧版：存为 .txt ──▶ iCloud 云盘/快捷指令/Binsen
                         └─ Mac 后台常驻的 Binsen 收到新内容
                               ├─ 静默在「便笺」中新建一页并写入内容
-                              └─ 提醒事项标记为已完成；文件归档至 Binsen/已处理（30 天后自动删除）
+                              └─ 提醒事项标记为已完成；文件归档至 Binsen/已处理（7 天后自动删除）
 ```
 
 ## 为什么做它
 
 * **纯正原生**：直接写入 macOS 自带的「便笺」App，不是第三方仿制浮窗。
 * **零打扰写入**：全程后台操作，不抢占当前窗口焦点，在 Mac 上打字不会被突然打断；新便笺从屏幕右上角依次往下排，不会盖住已有的便笺；若「便笺」尚未运行，会自动复用它启动时自带的默认空白页，绝不多留一张废纸。
-* **干净无痕**：完全不读写、不污染系统剪贴板；贴出后的原文 30 天后自动从 iCloud 删除。
+* **干净无痕**：完全不读写、不污染系统剪贴板；贴出后的原文 7 天后自动从 iCloud 删除。
 * **零外部依赖**：无需服务器、无需注册账号、不开放任何网络端口，只用你自己的 iCloud（提醒事项或 iCloud 云盘）同步。
 * **极简透明**：核心逻辑仅单个 Swift 文件，无任何第三方依赖，代码一眼到底。
 
@@ -117,9 +117,9 @@ defaults write io.github.qinov5.binsen UseReminders -bool false
 # 新便笺的位置：默认从屏幕右上角往下排、不盖住已有便笺；在便笺默认位置依次往右下错开用 cascade，不挪用 off
 defaults write io.github.qinov5.binsen NotePlacement cascade
 
-# 已贴出的原文保留几天：到期自动删除「已处理」里的文件和提醒事项里的已完成项（默认 30；0 = 一直保留）
+# 已贴出的原文保留几天：到期自动删除「已处理」里的文件和提醒事项里的已完成项（默认 7；0 = 一直保留）
 # RemindersList 改成你自己的列表时，只有设置了这一项才会清理那个列表
-defaults write io.github.qinov5.binsen KeepDays -int 7
+defaults write io.github.qinov5.binsen KeepDays -int 30
 
 # 修改配置后重启后台服务生效
 launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
@@ -155,7 +155,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | z
 * **提醒事项通道**：通过 EventKit 监听「Binsen」列表的变化（另每分钟主动刷新一次），读到新提醒事项后贴成便笺，再标记为已完成。提醒事项走 CloudKit，iPhone 会立即上传；快捷指令存下的文件则要等 iCloud 云盘择机上传。
 * **按需拉取云端文件**：从 iPhone 刚同步过来的 `.txt` 在 Mac 上可能仅是未下载的占位文件。程序通过 `setiopolicy_np` 开启按需下载，遇到未就绪文件还会主动调用 `brctl download` 触发拉取。读取在后台线程进行，某个文件下载得慢，也不会耽误其他便笺。
 * **无感注入**：读取文本后，借助辅助功能接口直接触发便笺菜单栏的「新建便笺」（`⌘N`）并填入内容，全程不激活便笺窗口；若便笺未在运行，则静默后台拉起并直接写入其初始空白页；若未获授权，则平滑降级至 `NSPerformService("Make Sticky", …)` 并尽力归还焦点。
-* **摆放与清理**：新便笺写好后，借助辅助功能接口挪到屏幕右上角的空位（一列排满往左再起一列，都满了就在右上角依次错开）。贴出后的原文保留 30 天，之后自动从「已处理」文件夹和提醒事项里删除。
+* **摆放与清理**：新便笺写好后，借助辅助功能接口挪到屏幕右上角的空位（一列排满往左再起一列，都满了就在右上角依次错开）。贴出后的原文保留 7 天，之后自动从「已处理」文件夹和提醒事项里删除。
 * **打包发布**：发布 Release 时，GitHub Actions 编译 Apple 芯片和 Intel 通用版本，打成 Binsen.zip 挂到 Release 上，一行安装命令下载的就是它。
 
 ```text

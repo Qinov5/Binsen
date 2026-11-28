@@ -15,7 +15,7 @@ import CoreServices
 import EventKit
 import Foundation
 
-let appVersion = "0.7.0"
+let appVersion = "0.7.1"
 let bundleID = "io.github.qinov5.binsen"
 let stickiesBundleID = "com.apple.Stickies"
 let archiveFolderName = "已处理"
@@ -59,8 +59,8 @@ var useReminders: Bool { settings.object(forKey: "UseReminders") as? Bool ?? tru
 var notePlacement: String { (settings.string(forKey: "NotePlacement") ?? "").lowercased() }
 
 /// 已处理的原文保留几天，到期自动删除（iCloud 云盘「已处理」里的文件、提醒事项列表里已完成的条目）；0 = 一直保留
-/// 改：defaults write io.github.qinov5.binsen KeepDays -int 7
-var keepDays: Int { settings.object(forKey: "KeepDays") == nil ? 30 : max(0, settings.integer(forKey: "KeepDays")) }
+/// 改：defaults write io.github.qinov5.binsen KeepDays -int 30
+var keepDays: Int { settings.object(forKey: "KeepDays") == nil ? 7 : max(0, settings.integer(forKey: "KeepDays")) }
 
 // MARK: - 日志  ~/Library/Logs/Binsen.log
 

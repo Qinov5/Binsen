@@ -14,7 +14,7 @@ Atajo «Binsen» en el iPhone
   └─ versión antigua: se guarda como .txt ──▶ iCloud Drive/Atajos/Binsen
                         └─ Binsen, en segundo plano en el Mac, recibe el texto
                               ├─ crea en silencio una nota nueva en Stickies y escribe el texto
-                              └─ marca el recordatorio como completado; el archivo va a Binsen/已处理 (se borra a los 30 días)
+                              └─ marca el recordatorio como completado; el archivo va a Binsen/已处理 (se borra a los 7 días)
 ```
 
 ## Por qué existe
@@ -22,7 +22,7 @@ Atajo «Binsen» en el iPhone
 * **Totalmente nativo**: escribe directamente en la app **Stickies** integrada en macOS, no en una ventana flotante que la imita.
 * **Sin interrupciones**: todo ocurre en segundo plano y nunca roba el foco de la ventana activa, así que puedes seguir escribiendo en el Mac. Las notas nuevas se colocan desde la esquina superior derecha hacia abajo, sin tapar las que ya tienes. Si Stickies no está abierta, Binsen la inicia y reutiliza la nota en blanco que crea al arrancar, sin dejar notas vacías de más.
 * **No toca tu portapapeles**: ni lo lee ni lo modifica.
-* **No deja rastro**: el texto original que ya se pegó se borra de iCloud a los 30 días.
+* **No deja rastro**: el texto original que ya se pegó se borra de iCloud a los 7 días.
 * **Cero dependencias externas**: sin servidor, sin registro de cuenta y sin puertos de red abiertos; todo se sincroniza a través de tu propio iCloud (Recordatorios o iCloud Drive).
 * **Mínimo y auditable**: toda la lógica está en un único archivo Swift, sin dependencias de terceros.
 
@@ -121,9 +121,9 @@ defaults write io.github.qinov5.binsen UseReminders -bool false
 # cascade las escalona hacia abajo y a la derecha desde la posición por defecto de Stickies; off no las mueve
 defaults write io.github.qinov5.binsen NotePlacement cascade
 
-# Días que se conserva el texto original ya pegado: al vencer se borran los archivos de 已处理 y los recordatorios completados (por defecto 30; 0 = conservar siempre)
+# Días que se conserva el texto original ya pegado: al vencer se borran los archivos de 已处理 y los recordatorios completados (por defecto 7; 0 = conservar siempre)
 # Si cambiaste RemindersList a una lista tuya, esa lista solo se limpia si defines este valor
-defaults write io.github.qinov5.binsen KeepDays -int 7
+defaults write io.github.qinov5.binsen KeepDays -int 30
 
 # Reiniciar el servicio en segundo plano para aplicar los cambios
 launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
@@ -159,7 +159,7 @@ El script solo elimina la app en segundo plano y su inicio automático. **La car
 * **Canal de Recordatorios**: con EventKit vigila los cambios en la lista «Binsen» (y además pide una actualización cada minuto); al leer un recordatorio nuevo lo pega como nota y lo marca como completado. Los Recordatorios se sincronizan con CloudKit, así que el iPhone los sube al instante; en cambio, los archivos que guarda el atajo dependen de cuándo decida subirlos iCloud Drive.
 * **Descarga bajo demanda**: un `.txt` recién sincronizado desde el iPhone puede ser, en el Mac, solo un marcador de posición todavía sin descargar. El programa activa la descarga bajo demanda con `setiopolicy_np` y, si el archivo aún no está listo, la solicita con `brctl download`. La lectura se hace en un hilo en segundo plano, así que un archivo que tarda en descargarse no retrasa a los demás.
 * **Escritura invisible**: tras leer el texto, usa la API de accesibilidad para pulsar «Nueva nota» (`⌘N`) en el menú de Stickies y escribir el contenido, sin activar la ventana de Stickies. Si Stickies no está abierta, la inicia en segundo plano y escribe en su nota inicial en blanco. Sin permiso, recurre a `NSPerformService("Make Sticky", …)` e intenta devolver el foco.
-* **Colocación y limpieza**: una vez escrita la nota, la mueve con la API de accesibilidad al primer hueco libre de la esquina superior derecha (cuando una columna se llena empieza otra a la izquierda; si todo está ocupado, las escalona en esa esquina). El texto original pegado se guarda 30 días y después se borra solo de la carpeta 已处理 y de Recordatorios.
+* **Colocación y limpieza**: una vez escrita la nota, la mueve con la API de accesibilidad al primer hueco libre de la esquina superior derecha (cuando una columna se llena empieza otra a la izquierda; si todo está ocupado, las escalona en esa esquina). El texto original pegado se guarda 7 días y después se borra solo de la carpeta 已处理 y de Recordatorios.
 * **Paquetes listos**: al publicar un Release, GitHub Actions compila una versión universal (Apple silicon e Intel) y la adjunta como Binsen.zip; es lo que descarga el comando de instalación de una línea.
 
 ```text
