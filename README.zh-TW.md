@@ -85,7 +85,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 
 👉 **[捷徑「Binsen 拍照」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**：拍一張照片 → 自動辨識文字 → 你確認或改一改 → 貼到 Mac，一樣有送達回條。適合白板、紙本清單、螢幕上的文字。
 
-兩個捷徑用的都是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。（捷徑裡的提示文字目前是簡體中文。）
+兩個捷徑用的都是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。加入後打開捷徑看一下：如果「加入新的提醒事項」那一步顯示的列表不是 Binsen，點一下改成 Binsen（不改也能依名稱找到，改了更穩）。（捷徑裡的提示文字目前是簡體中文。）
 
 💡 **小技巧**：如果你的 iPhone 有「動作按鈕」(Action Button)，可前往 `設定 → 動作按鈕 → 捷徑` 選擇 **Binsen**，之後按一下側邊按鈕就能隨手貼便條。也可以把它加入鎖定畫面小工具，或用「背面輕點」觸發。
 

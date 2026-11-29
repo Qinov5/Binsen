@@ -69,7 +69,7 @@ On your iPhone, open a link below in Safari, download the file, open it and tap 
 
 **[Binsen 拍照 (photo) shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**: take a photo → the text is recognized → check or edit it → it lands on your Mac, with the same delivery receipt. Handy for whiteboards, paper lists and text on another screen.
 
-Both shortcuts use the **Binsen** reminders list, which appears once Binsen is installed on your Mac. Their prompts and notifications are in Simplified Chinese.
+Both shortcuts use the **Binsen** reminders list, which appears once Binsen is installed on your Mac. After adding them, open each shortcut once: if the **Add New Reminder** step shows a list other than Binsen, tap it and pick **Binsen** (it finds the list by name anyway, but picking it is more robust). Their prompts and notifications are in Simplified Chinese.
 
 *(Tip: bind **Binsen** to your iPhone's **Action Button** for instant one-press capture.)*
 

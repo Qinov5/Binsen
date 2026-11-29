@@ -83,7 +83,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 
 👉 **[快捷指令「Binsen 拍照」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**：拍一张照片 → 自动识别文字 → 你确认或改一改 → 贴到 Mac，同样有送达回执。适合白板、纸质清单、屏幕上的文字。
 
-两个快捷指令用的都是提醒事项列表「Binsen」：先在 Mac 上装好 Binsen，这个列表会自动出现。
+两个快捷指令用的都是提醒事项列表「Binsen」：先在 Mac 上装好 Binsen，这个列表会自动出现。添加后打开快捷指令看一眼：如果「添加新提醒事项」那一步显示的列表不是 Binsen，点一下改成 Binsen（不改也能按名字找到，改了更稳）。
 
 💡 **顺手技巧**：如果你的 iPhone 带有「操作按钮」(Action Button)，可前往 `设置 → 操作按钮 → 快捷指令` 选择 **Binsen**，以后按一下侧边键就能随手贴便笺。你也可以将其添加到锁屏小组件或轻点背面触发。
 

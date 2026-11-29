@@ -86,7 +86,7 @@ En el iPhone, abre un enlace de abajo en Safari, descarga el archivo, ábrelo y 
 
 👉 **[Atajo «Binsen 拍照» (texto desde una foto)](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**: haces una foto → se reconoce el texto → lo revisas o corriges → aparece en el Mac, con la misma confirmación. Útil para pizarras, listas en papel o texto de otra pantalla.
 
-Los dos atajos usan la lista de Recordatorios «Binsen», que aparece sola al instalar Binsen en el Mac. Sus avisos están en chino simplificado.
+Los dos atajos usan la lista de Recordatorios «Binsen», que aparece sola al instalar Binsen en el Mac. Después de añadirlos, ábrelos una vez: si el paso **Añadir recordatorio nuevo** muestra otra lista, tócala y elige **Binsen** (aunque no lo hagas la encuentra por su nombre, pero así es más seguro). Sus avisos están en chino simplificado.
 
 💡 **Truco**: si tu iPhone tiene **botón de acción**, ve a `Ajustes → Botón de acción → Atajo` y elige **Binsen**; así podrás pegar una nota con solo pulsar el botón lateral. También puedes añadirlo como widget de la pantalla de bloqueo o activarlo con «Tocar atrás».
 
