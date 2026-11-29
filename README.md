@@ -78,12 +78,10 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 
 👉 **[快捷指令「Binsen」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
 
-* **怎么发**：在任意 App 里选中文字或网页 → 分享 → **Binsen**；也可以直接运行（操作按钮、主屏幕、Siri），会弹出输入框。
+* **怎么发**：在任意 App 里选中文字或网页 → 分享 → **Binsen**，直接发出。直接运行（操作按钮、主屏幕、Siri）时先选 **录音** 或 **文本**：录音就直接说话，说完点一下；文本就弹出输入框。
 * **送达回执**：Mac 贴好后弹出通知 **「已贴到 Mac ✓」**；约 30 秒还没贴上，会提示 **「Mac 可能在睡眠，醒来后会自动补上」**——内容已经存进提醒事项，Mac 醒来就会贴出，不会丢。
 
-👉 **[快捷指令「Binsen 录音」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E5%BD%95%E9%9F%B3.shortcut)**：运行后直接说话，说完点一下，识别出的文字就贴到 Mac，同样有送达回执。没空打字时最顺手，也很适合绑在操作按钮上。
-
-两个快捷指令用的都是提醒事项列表「Binsen」：先在 Mac 上装好 Binsen，这个列表会自动出现。添加后打开快捷指令看一眼：如果「添加新提醒事项」那一步显示的列表不是 Binsen，点一下改成 Binsen（不改也能按名字找到，改了更稳）。
+快捷指令用的是提醒事项列表「Binsen」：先在 Mac 上装好 Binsen，这个列表会自动出现。添加后打开快捷指令看一眼：如果「添加新提醒事项」那一步显示的列表不是 Binsen，点一下改成 Binsen（不改也能按名字找到，改了更稳）。
 
 💡 **顺手技巧**：如果你的 iPhone 带有「操作按钮」(Action Button)，可前往 `设置 → 操作按钮 → 快捷指令` 选择 **Binsen**，以后按一下侧边键就能随手贴便笺。你也可以将其添加到锁屏小组件或轻点背面触发。
 
@@ -197,8 +195,8 @@ Sources/main.swift           核心监听与写入逻辑（单文件无依赖）
 Info.plist                   后台无界面 App 配置
 Binsen.entitlements          用 Developer ID 签名、公证时的权限声明
 Icon/                        App 图标（AppIcon.svg 为源文件；按系统版本选用 .icns）
-shortcuts/                   iPhone 快捷指令「Binsen」「Binsen 录音」（已签名，可直接导入）
-scripts/shortcuts.py         上面两个快捷指令的生成脚本
+shortcuts/                   iPhone 快捷指令「Binsen」（已签名，可直接导入）
+scripts/shortcuts.py         上面这个快捷指令的生成脚本
 install.sh                   下载或编译、安装、自启与端到端自检（支持幂等更新）
 uninstall.sh                 清理应用与自启服务
 scripts/package.sh           打包发布用的通用安装包

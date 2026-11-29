@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 iPhone 快捷指令「Binsen」和「Binsen 录音」（就是 shortcuts/ 里那两个文件的源码）。
+"""生成 iPhone 快捷指令「Binsen」（就是 shortcuts/Binsen.shortcut 的源码）。
 
 在 Mac 上重新生成并签名：
     python3 scripts/shortcuts.py build/shortcuts && mkdir -p build/unsigned
@@ -83,21 +83,29 @@ def receipt():
 
 
 def binsen():
-    """分享表单传来的文字，或直接运行时弹出的输入框 → 提醒事项「Binsen」→ 等回执"""
-    return [add_reminder({"Type": "ExtensionInput"})] + receipt()
-
-
-def binsen_voice():
-    """说话 → 语音识别成文字（点一下结束）→ 提醒事项「Binsen」→ 等回执"""
-    heard, check = U(), U()
+    """分享表单传来的文字直接发；直接运行时先选「录音」或「文本」→ 提醒事项「Binsen」→ 等回执"""
+    got, choice, passed, merged, check = U(), U(), U(), U(), U()
+    menu = lambda mode, **kw: A("is.workflow.actions.choosefrommenu", GroupingIdentifier=choice,
+                                WFControlFlowMode=mode, **kw)
     return [
-        A("is.workflow.actions.dictatetext", UUID=heard, WFDictateTextStopListening="On Tap"),
+        A("is.workflow.actions.conditional", GroupingIdentifier=got, WFControlFlowMode=0,
+          WFCondition=100, WFInput=variable({"Type": "ExtensionInput"})),            # 100 = 有任何值
+        A("is.workflow.actions.gettext", UUID=passed, WFTextActionText=text({"Type": "ExtensionInput"})),
+        A("is.workflow.actions.conditional", GroupingIdentifier=got, WFControlFlowMode=1),
+        menu(0, WFMenuPrompt="录音还是打字？", WFMenuItems=["录音", "文本"]),
+        menu(1, WFMenuItemTitle="录音"),
+        A("is.workflow.actions.dictatetext", UUID=U(), WFDictateTextStopListening="On Tap"),   # 说完点一下结束
+        menu(1, WFMenuItemTitle="文本"),
+        A("is.workflow.actions.ask", UUID=U(), WFInputType="Text", WFAllowsMultilineText=True,
+          WFAskActionPrompt="要贴到 Mac 的文字"),
+        menu(2),
+        A("is.workflow.actions.conditional", GroupingIdentifier=got, WFControlFlowMode=2, UUID=merged),
         A("is.workflow.actions.conditional", GroupingIdentifier=check, WFControlFlowMode=0,
-          WFCondition=101, WFInput=variable(output(heard, "已听写文本"))),
-        notify("没有听清，再说一次"),
+          WFCondition=101, WFInput=variable(output(merged, "如果的结果"))),
+        notify("没有内容，这次没发出"),
         A("is.workflow.actions.exit"),
         A("is.workflow.actions.conditional", GroupingIdentifier=check, WFControlFlowMode=2),
-        add_reminder(output(heard, "已听写文本")),
+        add_reminder(output(merged, "如果的结果")),
     ] + receipt()
 
 
@@ -129,8 +137,7 @@ def workflow(actions, share_sheet=False, ask_when_empty=False):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "build/shortcuts"
     os.makedirs(out, exist_ok=True)
-    for name, wf in [("Binsen", workflow(binsen(), share_sheet=True, ask_when_empty=True)),
-                     ("Binsen 录音", workflow(binsen_voice()))]:
+    for name, wf in [("Binsen", workflow(binsen(), share_sheet=True))]:
         with open(os.path.join(out, name + ".plist"), "wb") as f:
             plistlib.dump(wf, f, fmt=plistlib.FMT_XML)
         print("✓", name)

@@ -81,12 +81,10 @@ En el iPhone, abre un enlace de abajo en Safari, descarga el archivo, ábrelo y 
 
 👉 **[Atajo «Binsen»](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
 
-* **Cómo enviar**: en cualquier app, selecciona texto o una página web → Compartir → **Binsen**. Si lo ejecutas directamente (botón de acción, pantalla de inicio, Siri), te pide que escribas.
+* **Cómo enviar**: en cualquier app, selecciona texto o una página web → Compartir → **Binsen**. Si lo ejecutas directamente (botón de acción, pantalla de inicio, Siri), primero eliges **录音** (voz) o **文本** (texto): con voz, hablas y tocas la pantalla al terminar; con texto, escribes en el cuadro.
 * **Confirmación de entrega**: cuando el Mac pega la nota recibes el aviso `已贴到 Mac ✓` (pegado en el Mac). Si no se pega en unos 30 segundos verás `Mac 可能在睡眠，醒来后会自动补上` (puede que el Mac esté dormido; se pegará al despertar). El texto ya está guardado en Recordatorios, así que no se pierde.
 
-👉 **[Atajo «Binsen 录音» (voz)](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E5%BD%95%E9%9F%B3.shortcut)**: lo ejecutas y hablas; al terminar tocas la pantalla y el texto reconocido aparece en el Mac, con la misma confirmación. Ideal cuando no puedes escribir, y va muy bien en el botón de acción.
-
-Los dos atajos usan la lista de Recordatorios «Binsen», que aparece sola al instalar Binsen en el Mac. Después de añadirlos, ábrelos una vez: si el paso **Añadir recordatorio nuevo** muestra otra lista, tócala y elige **Binsen** (aunque no lo hagas la encuentra por su nombre, pero así es más seguro). Sus avisos están en chino simplificado.
+El atajo usa la lista de Recordatorios «Binsen», que aparece sola al instalar Binsen en el Mac. Después de añadirlo, ábrelo una vez: si el paso **Añadir recordatorio nuevo** muestra otra lista, tócala y elige **Binsen** (aunque no lo hagas la encuentra por su nombre, pero así es más seguro). Sus avisos están en chino simplificado.
 
 💡 **Truco**: si tu iPhone tiene **botón de acción**, ve a `Ajustes → Botón de acción → Atajo` y elige **Binsen**; así podrás pegar una nota con solo pulsar el botón lateral. También puedes añadirlo como widget de la pantalla de bloqueo o activarlo con «Tocar atrás».
 
@@ -201,8 +199,8 @@ Sources/main.swift           lógica de vigilancia y escritura (un solo archivo,
 Info.plist                   configuración de la app en segundo plano sin interfaz
 Binsen.entitlements          permisos declarados al firmar y notarizar con Developer ID
 Icon/                        icono de la app (AppIcon.svg es el original; se elige el .icns según la versión de macOS)
-shortcuts/                   atajos del iPhone «Binsen» y «Binsen 录音» (firmados, listos para importar)
-scripts/shortcuts.py         script que genera esos dos atajos
+shortcuts/                   atajo del iPhone «Binsen» (firmado, listo para importar)
+scripts/shortcuts.py         script que genera ese atajo
 install.sh                   descarga o compilación, instalación, inicio automático y prueba de extremo a extremo (se puede repetir para actualizar)
 uninstall.sh                 elimina la app y el servicio de inicio automático
 scripts/package.sh           crea el paquete universal para publicar

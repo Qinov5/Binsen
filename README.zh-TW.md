@@ -80,12 +80,10 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 
 👉 **[捷徑「Binsen」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
 
-* **怎麼送**：在任何 App 裡選取文字或網頁 → 分享 → **Binsen**；也可以直接執行（動作按鈕、主畫面、Siri），會跳出輸入框。
+* **怎麼送**：在任何 App 裡選取文字或網頁 → 分享 → **Binsen**，直接送出。直接執行（動作按鈕、主畫面、Siri）時先選 **录音**（錄音）或 **文本**（文字）：錄音就直接說話，說完點一下；文字就跳出輸入框。
 * **送達回條**：Mac 貼好後會跳出通知 **「已贴到 Mac ✓」**；約 30 秒還沒貼上，會提示 **「Mac 可能在睡眠，醒来后会自动补上」**——內容已經存進提醒事項，Mac 醒來就會貼上，不會遺失。
 
-👉 **[捷徑「Binsen 录音」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E5%BD%95%E9%9F%B3.shortcut)**：執行後直接說話，說完點一下，辨識出的文字就貼到 Mac，一樣有送達回條。沒空打字時最順手，也很適合綁在動作按鈕上。
-
-兩個捷徑用的都是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。加入後打開捷徑看一下：如果「加入新的提醒事項」那一步顯示的列表不是 Binsen，點一下改成 Binsen（不改也能依名稱找到，改了更穩）。（捷徑裡的提示文字目前是簡體中文。）
+捷徑用的是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。加入後打開捷徑看一下：如果「加入新的提醒事項」那一步顯示的列表不是 Binsen，點一下改成 Binsen（不改也能依名稱找到，改了更穩）。（捷徑裡的提示文字目前是簡體中文。）
 
 💡 **小技巧**：如果你的 iPhone 有「動作按鈕」(Action Button)，可前往 `設定 → 動作按鈕 → 捷徑` 選擇 **Binsen**，之後按一下側邊按鈕就能隨手貼便條。也可以把它加入鎖定畫面小工具，或用「背面輕點」觸發。
 
@@ -199,8 +197,8 @@ Sources/main.swift           核心監聽與寫入邏輯（單一檔案、無依
 Info.plist                   背景無介面 App 設定
 Binsen.entitlements          以 Developer ID 簽署、公證時的權限宣告
 Icon/                        App 圖示（AppIcon.svg 為原始檔；依系統版本選用 .icns）
-shortcuts/                   iPhone 捷徑「Binsen」「Binsen 录音」（已簽署，可直接匯入）
-scripts/shortcuts.py         上面兩個捷徑的產生腳本
+shortcuts/                   iPhone 捷徑「Binsen」（已簽署，可直接匯入）
+scripts/shortcuts.py         上面這個捷徑的產生腳本
 install.sh                   下載或編譯、安裝、自動啟動與端對端自我檢測（可重複執行以更新）
 uninstall.sh                 移除 App 與自動啟動服務
 scripts/package.sh           打包發佈用的通用安裝包
