@@ -1,0 +1,3 @@
+"NSRemindersUsageDescription" = "iPhone からリマインダーの「Binsen」リストに届いたテキストをスティッキーズに貼り付け、貼り終えたら完了にします。";
+"NSRemindersFullAccessUsageDescription" = "iPhone からリマインダーの「Binsen」リストに届いたテキストをスティッキーズに貼り付け、貼り終えたら完了にします。";
+"NSAppleEventsUsageDescription" = "システムサービスが使えないときに、スティッキーズで新しいメモを作ってテキストを貼り付けるために使います。";

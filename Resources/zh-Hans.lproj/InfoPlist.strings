@@ -1,0 +1,3 @@
+"NSRemindersUsageDescription" = "读取「Binsen」提醒事项列表里 iPhone 发来的文字，贴成便笺后把它标记为已完成。";
+"NSRemindersFullAccessUsageDescription" = "读取「Binsen」提醒事项列表里 iPhone 发来的文字，贴成便笺后把它标记为已完成。";
+"NSAppleEventsUsageDescription" = "系统服务不可用时，用来在便笺里新建一张并粘贴文字。";

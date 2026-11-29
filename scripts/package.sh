@@ -45,6 +45,7 @@ pack() {
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
   cp "$WORK/$NAME-universal" "$app/Contents/MacOS/$NAME"
   cp "$ROOT/Info.plist" "$app/Contents/Info.plist"
+  cp -R "$ROOT/Resources/." "$app/Contents/Resources/"    # 权限弹窗说明文字的各语言版本
   cp "$ROOT/Icon/$icon" "$app/Contents/Resources/AppIcon.icns"
   if [[ "$SIGN" == "Developer ID Application"* ]]; then
     codesign --force --options runtime --timestamp --entitlements "$ROOT/Binsen.entitlements" \

@@ -1,0 +1,3 @@
+"NSRemindersUsageDescription" = "Binsen reads the text your iPhone adds to the “Binsen” Reminders list, pastes it into Stickies, then marks it as completed.";
+"NSRemindersFullAccessUsageDescription" = "Binsen reads the text your iPhone adds to the “Binsen” Reminders list, pastes it into Stickies, then marks it as completed.";
+"NSAppleEventsUsageDescription" = "Used to create a sticky note and paste the text into it when the system service isn’t available.";

@@ -34,9 +34,9 @@ Open **Terminal**, paste this line and press Return:
 curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 ```
 
-No Xcode, no compiling. The installer downloads a prebuilt universal Binsen into `~/Applications/Binsen.app`, creates the inbox folder in iCloud Drive, registers a `LaunchAgent` for login startup, and tests both the iCloud Drive and the Reminders channel. Once **`Binsen 已接通 ✅`** and **`Binsen 提醒事项通道已接通 ✅`** pop up in Stickies, you're good to go.
+No Xcode, no compiling. The installer downloads a prebuilt universal Binsen into `~/Applications/Binsen.app`, creates the inbox folder in iCloud Drive, registers a `LaunchAgent` for login startup, and tests both the iCloud Drive and the Reminders channel. Once **`Binsen is connected ✅`** and **`Binsen Reminders channel works ✅`** pop up in Stickies, you're good to go.
 
-> The installer and log messages are currently in Simplified Chinese only.
+> The installer follows your Mac's language: Chinese on a Chinese system, English everywhere else. To force English, run `curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | BINSEN_LANG=en zsh`. The log file is still in Simplified Chinese.
 >
 > The downloaded build is ad-hoc signed, so after an update you may need to grant permission again (the self-test tells you and opens System Settings).
 >
@@ -62,12 +62,14 @@ The **Reminders** version is recommended: reminders sync right away, and in test
 
 On your iPhone, open a link below in Safari, download the file, open it and tap **Add Shortcut**:
 
-**[Binsen shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
+**[Binsen shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/en/Binsen.shortcut)**
 
-* **Sending**: select text or a web page in any app → Share → **Binsen**. Run it directly (Action Button, Home Screen, Siri) and it first asks **录音** (voice) or **文本** (text): for voice, just talk and tap when you're done; for text, type in the box.
-* **Delivery receipt**: once the Mac has pasted the note you get a notification, `已贴到 Mac ✓` (pasted to Mac). If it isn't pasted within about 30 seconds you see `Mac 可能在睡眠，醒来后会自动补上` (the Mac may be asleep; it will be pasted when it wakes). The text is already saved in Reminders, so nothing is lost.
+Other languages: [简体中文](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut) · [繁體中文](https://github.com/Qinov5/Binsen/raw/main/shortcuts/zh-Hant/Binsen.shortcut) · [日本語](https://github.com/Qinov5/Binsen/raw/main/shortcuts/ja/Binsen.shortcut) · [Español](https://github.com/Qinov5/Binsen/raw/main/shortcuts/es/Binsen.shortcut)
 
-The shortcut uses the **Binsen** reminders list, which appears once Binsen is installed on your Mac. After adding it, open it once: if the **Add New Reminder** step shows a list other than Binsen, tap it and pick **Binsen** (it finds the list by name anyway, but picking it is more robust). Its prompts and notifications are in Simplified Chinese.
+* **Sending**: select text or a web page in any app → Share → **Binsen**. Run it directly (Action Button, Home Screen, Siri) and it first asks **Voice** or **Text**: for voice, just talk and tap when you're done; for text, type in the box.
+* **Delivery receipt**: once the Mac has pasted the note you get a notification, `Pasted on your Mac ✓`. If it isn't pasted within about 30 seconds you see `Your Mac may be asleep. It'll paste as soon as it wakes up.` The text is already saved in Reminders, so nothing is lost.
+
+The shortcut uses the **Binsen** reminders list, which appears once Binsen is installed on your Mac. After adding it, open it once: if the **Add New Reminder** step shows a list other than Binsen, tap it and pick **Binsen** (it finds the list by name anyway, but picking it is more robust).
 
 *(Tip: bind **Binsen** to your iPhone's **Action Button** for instant one-press capture.)*
 

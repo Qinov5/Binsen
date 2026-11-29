@@ -1,0 +1,3 @@
+"NSRemindersUsageDescription" = "讀取「Binsen」提醒事項列表裡 iPhone 傳來的文字，貼成便條紙後把它標記為已完成。";
+"NSRemindersFullAccessUsageDescription" = "讀取「Binsen」提醒事項列表裡 iPhone 傳來的文字，貼成便條紙後把它標記為已完成。";
+"NSAppleEventsUsageDescription" = "系統服務無法使用時，用來在便條紙裡新增一張並貼上文字。";

@@ -14,7 +14,7 @@ iPhone 捷徑「Binsen」（分享表單 / 動作按鈕 / 語音）
   └─ 舊版：存成 .txt ──▶ iCloud 雲碟/捷徑/Binsen
                         └─ Mac 背景常駐的 Binsen 收到新內容
                               ├─ 靜默在「便條紙」中新增一張並寫入內容（開頭寫 ! + #標籤 可上色、追加）
-                              ├─ 提醒事項標記為已完成 ──▶ iPhone 跳出「已贴到 Mac ✓」
+                              ├─ 提醒事項標記為已完成 ──▶ iPhone 跳出「已貼到 Mac ✓」
                               └─ 檔案歸檔至 Binsen/已处理；原文 7 天後自動刪除
 ```
 
@@ -22,7 +22,7 @@ iPhone 捷徑「Binsen」（分享表單 / 動作按鈕 / 語音）
 
 * **純正原生**：直接寫入 macOS 內建的「便條紙」App，不是第三方仿製的浮動視窗。
 * **零打擾寫入**：全程在背景操作，不搶走目前視窗的焦點，在 Mac 上打字不會被突然打斷；新便條從螢幕右上角依序往下排，不會蓋住已有的便條；若「便條紙」尚未執行，會自動沿用它啟動時自帶的預設空白便條，絕不多留一張廢紙。
-* **送出去有回音**：iPhone 上送出後會收到「已贴到 Mac ✓」；Mac 睡著時會提示「醒來後會自動補上」，內容不會遺失。
+* **送出去有回音**：iPhone 上送出後會收到「已貼到 Mac ✓」；Mac 睡著時會提示「醒來後會自動補上」，內容不會遺失。
 * **隨手分類**：文字開頭加 `!` 標成粉紅色，加 `+` 追加到上一張，加 `#工作` 依標籤上色。
 * **乾淨無痕**：完全不讀寫、不汙染系統剪貼板；貼出後的原文 7 天後自動從 iCloud 刪除。
 * **零外部依賴**：不需要伺服器、不需要註冊帳號、不開放任何網路連接埠，只用你自己的 iCloud（提醒事項或 iCloud 雲碟）同步。
@@ -57,7 +57,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 > ```
 > 之後在專案資料夾執行 `git pull && zsh install.sh` 更新。腳本會優先使用鑰匙圈中的 `Apple Development` 憑證簽署（首次執行若詢問是否允許 `codesign` 取用鑰匙圈，選「永遠允許」），這樣更新後不會遺失系統授權。
 >
-> **介面語言**：安裝腳本與執行記錄的訊息目前為簡體中文。
+> **介面語言**：安裝腳本在中文系統上顯示簡體中文，其他語言的系統上顯示英文（可用 `BINSEN_LANG=en` 指定）；執行記錄目前為簡體中文。
 
 ### 2. 授予控制權限（強烈建議）
 
@@ -78,12 +78,14 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 
 在 iPhone 上用 Safari 打開下面的連結，下載後點開，在「捷徑」裡點 **加入捷徑**：
 
-👉 **[捷徑「Binsen」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
+👉 **[捷徑「Binsen」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/zh-Hant/Binsen.shortcut)**
 
-* **怎麼送**：在任何 App 裡選取文字或網頁 → 分享 → **Binsen**，直接送出。直接執行（動作按鈕、主畫面、Siri）時先選 **录音**（錄音）或 **文本**（文字）：錄音就直接說話，說完點一下；文字就跳出輸入框。
-* **送達回條**：Mac 貼好後會跳出通知 **「已贴到 Mac ✓」**；約 30 秒還沒貼上，會提示 **「Mac 可能在睡眠，醒来后会自动补上」**——內容已經存進提醒事項，Mac 醒來就會貼上，不會遺失。
+其他語言：[简体中文](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut) · [English](https://github.com/Qinov5/Binsen/raw/main/shortcuts/en/Binsen.shortcut) · [日本語](https://github.com/Qinov5/Binsen/raw/main/shortcuts/ja/Binsen.shortcut) · [Español](https://github.com/Qinov5/Binsen/raw/main/shortcuts/es/Binsen.shortcut)
 
-捷徑用的是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。加入後打開捷徑看一下：如果「加入新的提醒事項」那一步顯示的列表不是 Binsen，點一下改成 Binsen（不改也能依名稱找到，改了更穩）。（捷徑裡的提示文字目前是簡體中文。）
+* **怎麼送**：在任何 App 裡選取文字或網頁 → 分享 → **Binsen**，直接送出。直接執行（動作按鈕、主畫面、Siri）時先選 **錄音** 或 **文字**：錄音就直接說話，說完點一下；文字就跳出輸入框。
+* **送達回條**：Mac 貼好後會跳出通知 **「已貼到 Mac ✓」**；約 30 秒還沒貼上，會提示 **「Mac 可能在睡眠，醒來後會自動補上」**——內容已經存進提醒事項，Mac 醒來就會貼上，不會遺失。
+
+捷徑用的是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。加入後打開捷徑看一下：如果「加入新的提醒事項」那一步顯示的列表不是 Binsen，點一下改成 Binsen（不改也能依名稱找到，改了更穩）。
 
 💡 **小技巧**：如果你的 iPhone 有「動作按鈕」(Action Button)，可前往 `設定 → 動作按鈕 → 捷徑` 選擇 **Binsen**，之後按一下側邊按鈕就能隨手貼便條。也可以把它加入鎖定畫面小工具，或用「背面輕點」觸發。
 
@@ -187,7 +189,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | z
 * **提醒事項通道**：透過 EventKit 監聽「Binsen」列表的變化（另外每分鐘主動重新整理一次），讀到新的提醒事項後貼成便條，再標記為已完成。提醒事項走 CloudKit，iPhone 會立即上傳；捷徑存下的檔案則要等 iCloud 雲碟擇機上傳。
 * **按需下載雲端檔案**：剛從 iPhone 同步過來的 `.txt` 在 Mac 上可能只是尚未下載的佔位檔。程式透過 `setiopolicy_np` 開啟按需下載，遇到尚未就緒的檔案還會主動呼叫 `brctl download` 觸發下載。讀取在背景執行緒進行，某個檔案下載較慢，也不會耽誤其他便條。
 * **無感寫入**：讀取文字後，透過輔助使用介面直接觸發便條紙選單列的「新增便條」（`⌘N`）並填入內容，全程不啟用便條紙視窗；若便條紙未在執行，則在背景靜默啟動並直接寫入它的初始空白便條；若未獲授權，則平順降級至 `NSPerformService("Make Sticky", …)` 並盡量歸還焦點。
-* **送達回條**：捷徑加好提醒事項後，每 2 秒查一次「Binsen」列表裡還有沒有未完成的。Binsen 貼好後會把它標記為已完成，iCloud 同步回 iPhone，捷徑就跳出「已贴到 Mac ✓」；等滿 15 輪還沒完成，就提示 Mac 可能在睡眠。
+* **送達回條**：捷徑加好提醒事項後，每 2 秒查一次「Binsen」列表裡還有沒有未完成的。Binsen 貼好後會把它標記為已完成，iCloud 同步回 iPhone，捷徑就跳出「已貼到 Mac ✓」；等滿 15 輪還沒完成，就提示 Mac 可能在睡眠。
 * **前綴指令**：寫入前先解析開頭的 `!`、`+`、`#標籤`。「+」依 Binsen 上次新增的那張便條（記下了它的第一行，重新啟動後也找得回來）找到視窗，在末尾另起一行追加；顏色透過「便條紙」的「顏色」選單（`⌘1`–`⌘6`）設定，這個選單只對最前面的便條紙有效，所以要短暫切到最前面。
 * **擺放與清理**：新便條寫好後，透過輔助使用介面移到螢幕右上角的空位（一欄排滿就往左再排一欄，都滿了就在右上角依序錯開）。貼出後的原文保留 7 天，之後自動從「已处理」資料夾和提醒事項中刪除。
 * **打包發佈**：發佈 Release 時，GitHub Actions 會編譯 Apple 晶片與 Intel 通用版本，打包成 Binsen.zip 附在 Release 上，一行安裝指令下載的就是它。
@@ -197,8 +199,10 @@ Sources/main.swift           核心監聽與寫入邏輯（單一檔案、無依
 Info.plist                   背景無介面 App 設定
 Binsen.entitlements          以 Developer ID 簽署、公證時的權限宣告
 Icon/                        App 圖示（AppIcon.svg 為原始檔；依系統版本選用 .icns）
-shortcuts/                   iPhone 捷徑「Binsen」（已簽署，可直接匯入）
-scripts/shortcuts.py         上面這個捷徑的產生腳本
+shortcuts/                   iPhone 捷徑「Binsen」（已簽署，可直接匯入；各語言分資料夾存放）
+scripts/shortcuts.py         上面這個捷徑的產生腳本（各語言文字都在這裡）
+scripts/sign-shortcuts.sh    在 Mac 上產生並簽署捷徑
+Resources/                   權限視窗說明文字（各語言的 InfoPlist.strings）
 install.sh                   下載或編譯、安裝、自動啟動與端對端自我檢測（可重複執行以更新）
 uninstall.sh                 移除 App 與自動啟動服務
 scripts/package.sh           打包發佈用的通用安裝包

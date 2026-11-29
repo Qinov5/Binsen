@@ -78,6 +78,8 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 
 👉 **[快捷指令「Binsen」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen.shortcut)**
 
+其他语言：[繁體中文](https://github.com/Qinov5/Binsen/raw/main/shortcuts/zh-Hant/Binsen.shortcut) · [English](https://github.com/Qinov5/Binsen/raw/main/shortcuts/en/Binsen.shortcut) · [日本語](https://github.com/Qinov5/Binsen/raw/main/shortcuts/ja/Binsen.shortcut) · [Español](https://github.com/Qinov5/Binsen/raw/main/shortcuts/es/Binsen.shortcut)
+
 * **怎么发**：在任意 App 里选中文字或网页 → 分享 → **Binsen**，直接发出。直接运行（操作按钮、主屏幕、Siri）时先选 **录音** 或 **文本**：录音就直接说话，说完点一下；文本就弹出输入框。
 * **送达回执**：Mac 贴好后弹出通知 **「已贴到 Mac ✓」**；约 30 秒还没贴上，会提示 **「Mac 可能在睡眠，醒来后会自动补上」**——内容已经存进提醒事项，Mac 醒来就会贴出，不会丢。
 
@@ -195,8 +197,10 @@ Sources/main.swift           核心监听与写入逻辑（单文件无依赖）
 Info.plist                   后台无界面 App 配置
 Binsen.entitlements          用 Developer ID 签名、公证时的权限声明
 Icon/                        App 图标（AppIcon.svg 为源文件；按系统版本选用 .icns）
-shortcuts/                   iPhone 快捷指令「Binsen」（已签名，可直接导入）
-scripts/shortcuts.py         上面这个快捷指令的生成脚本
+shortcuts/                   iPhone 快捷指令「Binsen」（已签名，可直接导入；简体中文在根目录，其他语言各一个文件夹）
+scripts/shortcuts.py         上面这个快捷指令的生成脚本（各语言文案都在这里）
+scripts/sign-shortcuts.sh    在 Mac 上生成并签名快捷指令
+Resources/                   系统权限弹窗的说明文字（各语言的 InfoPlist.strings）
 install.sh                   下载或编译、安装、自启与端到端自检（支持幂等更新）
 uninstall.sh                 清理应用与自启服务
 scripts/package.sh           打包发布用的通用安装包
