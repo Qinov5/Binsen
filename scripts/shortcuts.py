@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 iPhone 快捷指令「Binsen」和「Binsen 拍照」（就是 shortcuts/ 里那两个文件的源码）。
+"""生成 iPhone 快捷指令「Binsen」和「Binsen 录音」（就是 shortcuts/ 里那两个文件的源码）。
 
 在 Mac 上重新生成并签名：
     python3 scripts/shortcuts.py build/shortcuts && mkdir -p build/unsigned
@@ -87,20 +87,17 @@ def binsen():
     return [add_reminder({"Type": "ExtensionInput"})] + receipt()
 
 
-def binsen_photo():
-    """拍照 → 识别文字 → 确认或修改 → 提醒事项「Binsen」→ 等回执"""
-    photo, found, check, asked = U(), U(), U(), U()
+def binsen_voice():
+    """说话 → 语音识别成文字（点一下结束）→ 提醒事项「Binsen」→ 等回执"""
+    heard, check = U(), U()
     return [
-        A("is.workflow.actions.takephoto", UUID=photo),
-        A("is.workflow.actions.extracttextfromimage", UUID=found),
+        A("is.workflow.actions.dictatetext", UUID=heard, WFDictateTextStopListening="On Tap"),
         A("is.workflow.actions.conditional", GroupingIdentifier=check, WFControlFlowMode=0,
-          WFCondition=101, WFInput=variable(output(found, "图像中的文本"))),
-        notify("没有认出文字，换个角度再拍一次"),
+          WFCondition=101, WFInput=variable(output(heard, "已听写文本"))),
+        notify("没有听清，再说一次"),
         A("is.workflow.actions.exit"),
         A("is.workflow.actions.conditional", GroupingIdentifier=check, WFControlFlowMode=2),
-        A("is.workflow.actions.ask", UUID=asked, WFInputType="Text", WFAllowsMultilineText=True,
-          WFAskActionPrompt="贴到 Mac 前可以改一改", WFAskActionDefaultAnswer=text(output(found, "图像中的文本"))),
-        add_reminder(output(asked, "提供的输入")),
+        add_reminder(output(heard, "已听写文本")),
     ] + receipt()
 
 
@@ -133,7 +130,7 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "build/shortcuts"
     os.makedirs(out, exist_ok=True)
     for name, wf in [("Binsen", workflow(binsen(), share_sheet=True, ask_when_empty=True)),
-                     ("Binsen 拍照", workflow(binsen_photo()))]:
+                     ("Binsen 录音", workflow(binsen_voice()))]:
         with open(os.path.join(out, name + ".plist"), "wb") as f:
             plistlib.dump(wf, f, fmt=plistlib.FMT_XML)
         print("✓", name)

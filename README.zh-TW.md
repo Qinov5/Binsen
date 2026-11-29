@@ -9,7 +9,7 @@ https://github.com/user-attachments/assets/12b98983-d6f9-4837-83bc-dde8d83b0335
 **Binsen** 取自日語「便箋（びんせん）」，意為信箋、便條。外出時閃現的念頭、臨時待辦或零碎摘錄，不必再傳訊息給自己，也不用打開笨重的筆記軟體——回到電腦前，它已經貼在桌面上等你了。
 
 ```text
-iPhone 捷徑「Binsen」（分享表單 / 動作按鈕 / 拍照取字）
+iPhone 捷徑「Binsen」（分享表單 / 動作按鈕 / 語音）
   ├─ 建議：加入提醒事項列表「Binsen」 ──▶ iCloud，幾秒同步
   └─ 舊版：存成 .txt ──▶ iCloud 雲碟/捷徑/Binsen
                         └─ Mac 背景常駐的 Binsen 收到新內容
@@ -83,7 +83,7 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 * **怎麼送**：在任何 App 裡選取文字或網頁 → 分享 → **Binsen**；也可以直接執行（動作按鈕、主畫面、Siri），會跳出輸入框。
 * **送達回條**：Mac 貼好後會跳出通知 **「已贴到 Mac ✓」**；約 30 秒還沒貼上，會提示 **「Mac 可能在睡眠，醒来后会自动补上」**——內容已經存進提醒事項，Mac 醒來就會貼上，不會遺失。
 
-👉 **[捷徑「Binsen 拍照」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**：拍一張照片 → 自動辨識文字 → 你確認或改一改 → 貼到 Mac，一樣有送達回條。適合白板、紙本清單、螢幕上的文字。
+👉 **[捷徑「Binsen 录音」](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E5%BD%95%E9%9F%B3.shortcut)**：執行後直接說話，說完點一下，辨識出的文字就貼到 Mac，一樣有送達回條。沒空打字時最順手，也很適合綁在動作按鈕上。
 
 兩個捷徑用的都是提醒事項列表「Binsen」：先在 Mac 上裝好 Binsen，這個列表會自動出現。加入後打開捷徑看一下：如果「加入新的提醒事項」那一步顯示的列表不是 Binsen，點一下改成 Binsen（不改也能依名稱找到，改了更穩）。（捷徑裡的提示文字目前是簡體中文。）
 
@@ -199,7 +199,7 @@ Sources/main.swift           核心監聽與寫入邏輯（單一檔案、無依
 Info.plist                   背景無介面 App 設定
 Binsen.entitlements          以 Developer ID 簽署、公證時的權限宣告
 Icon/                        App 圖示（AppIcon.svg 為原始檔；依系統版本選用 .icns）
-shortcuts/                   iPhone 捷徑「Binsen」「Binsen 拍照」（已簽署，可直接匯入）
+shortcuts/                   iPhone 捷徑「Binsen」「Binsen 录音」（已簽署，可直接匯入）
 scripts/shortcuts.py         上面兩個捷徑的產生腳本
 install.sh                   下載或編譯、安裝、自動啟動與端對端自我檢測（可重複執行以更新）
 uninstall.sh                 移除 App 與自動啟動服務

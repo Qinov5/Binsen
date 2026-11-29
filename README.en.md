@@ -67,7 +67,7 @@ On your iPhone, open a link below in Safari, download the file, open it and tap 
 * **Sending**: select text or a web page in any app → Share → **Binsen**. Run it directly (Action Button, Home Screen, Siri) and it asks you to type.
 * **Delivery receipt**: once the Mac has pasted the note you get a notification, `已贴到 Mac ✓` (pasted to Mac). If it isn't pasted within about 30 seconds you see `Mac 可能在睡眠，醒来后会自动补上` (the Mac may be asleep; it will be pasted when it wakes). The text is already saved in Reminders, so nothing is lost.
 
-**[Binsen 拍照 (photo) shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E6%8B%8D%E7%85%A7.shortcut)**: take a photo → the text is recognized → check or edit it → it lands on your Mac, with the same delivery receipt. Handy for whiteboards, paper lists and text on another screen.
+**[Binsen 录音 (voice) shortcut](https://github.com/Qinov5/Binsen/raw/main/shortcuts/Binsen%20%E5%BD%95%E9%9F%B3.shortcut)**: run it and just talk; tap when you're done and the recognized text lands on your Mac, with the same delivery receipt. Great when you can't type, and a good fit for the Action Button.
 
 Both shortcuts use the **Binsen** reminders list, which appears once Binsen is installed on your Mac. After adding them, open each shortcut once: if the **Add New Reminder** step shows a list other than Binsen, tap it and pick **Binsen** (it finds the list by name anyway, but picking it is more robust). Their prompts and notifications are in Simplified Chinese.
 
