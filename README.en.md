@@ -4,7 +4,7 @@
 
 Jot down a quick line on your iPhone; seconds later, it quietly appears as a brand-new note in the built-in macOS **Stickies** app.
 
-https://github.com/user-attachments/assets/12b98983-d6f9-4837-83bc-dde8d83b0335
+https://github.com/user-attachments/assets/688a91cc-31d6-4a06-9918-e7378b5915f1
 
 Named after the Japanese word **便箋 (*binsen*, stationery pad)**, Binsen bridges fleeting thoughts on your phone straight onto your Mac desktop—without servers, accounts, open ports, or clipboard clutter.
 

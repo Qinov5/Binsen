@@ -4,7 +4,7 @@
 
 Escribe una línea rápida en tu iPhone y, en unos segundos, aparecerá en silencio como una nota nueva en **Stickies**, la app de notas adhesivas que viene con macOS.
 
-https://github.com/user-attachments/assets/12b98983-d6f9-4837-83bc-dde8d83b0335
+https://github.com/user-attachments/assets/688a91cc-31d6-4a06-9918-e7378b5915f1
 
 **Binsen** toma su nombre de la palabra japonesa **便箋 (*binsen*)**, que significa «papel de cartas» o «nota». Esa idea que se te ocurre en la calle, una tarea pendiente o un fragmento que quieres guardar: ya no hace falta enviártelo por mensaje a ti mismo ni abrir una app de notas pesada. Cuando vuelvas al Mac, ya estará pegado en tu escritorio.
 

@@ -4,7 +4,7 @@
 
 在 iPhone 上隨手記下一句，幾秒後，Mac 桌面上原生的「便條紙」(Stickies) 裡就會安靜地多出一張。
 
-https://github.com/user-attachments/assets/12b98983-d6f9-4837-83bc-dde8d83b0335
+https://github.com/user-attachments/assets/688a91cc-31d6-4a06-9918-e7378b5915f1
 
 **Binsen** 取自日語「便箋（びんせん）」，意為信箋、便條。外出時閃現的念頭、臨時待辦或零碎摘錄，不必再傳訊息給自己，也不用打開笨重的筆記軟體——回到電腦前，它已經貼在桌面上等你了。
 

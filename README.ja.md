@@ -4,7 +4,7 @@
 
 iPhone でひとことメモすると、数秒後、Mac のデスクトップにある純正の「スティッキーズ」(Stickies) に、そっと 1 枚増えています。
 
-https://github.com/user-attachments/assets/12b98983-d6f9-4837-83bc-dde8d83b0335
+https://github.com/user-attachments/assets/688a91cc-31d6-4a06-9918-e7378b5915f1
 
 **Binsen** は日本語の「便箋（びんせん）」から名付けました。外出先でふと浮かんだアイデア、ちょっとした ToDo、メモの切れ端——自分宛てにメッセージを送ったり、重たいノートアプリを開いたりする必要はもうありません。Mac の前に戻れば、もうデスクトップに貼ってあります。
 
