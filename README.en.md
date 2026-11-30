@@ -8,6 +8,16 @@ https://github.com/user-attachments/assets/688a91cc-31d6-4a06-9918-e7378b5915f1
 
 Named after the Japanese word **便箋 (*binsen*, stationery pad)**, Binsen bridges fleeting thoughts on your phone straight onto your Mac desktop—without servers, accounts, open ports, or clipboard clutter.
 
+```text
+iPhone Shortcut "Binsen" (Share Sheet / Action Button / Voice)
+  ├─ Recommended: add to "Binsen" Reminders list ──▶ iCloud, syncs in seconds
+  └─ Legacy: save .txt ──▶ iCloud Drive/Shortcuts/Binsen
+                            └─ Binsen running quietly on your Mac receives it
+                                  ├─ Creates a Stickies note without stealing focus (! + #tag to color or append)
+                                  ├─ Marks the reminder completed ──▶ iPhone shows "Pasted on your Mac ✓"
+                                  └─ Archives file to Binsen/已处理; original deleted after 7 days
+```
+
 ## Highlights
 
 * **Truly Native**: Writes directly into Apple's built-in **Stickies.app**, not a custom floating-window clone.
@@ -150,6 +160,32 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 * **The receipt says the Mac may be asleep, but it's awake**: iCloud was slow this time (over about 30 seconds). Nothing is lost—the note shows up in Stickies once it arrives. If it happens often, check the proxy note above.
 * **A note sent with `!` or `#tag` didn't change color**: while you're using the Mac or a full-screen app, coloring waits for a pause (see Prefix Commands). The log says `等你停手后再标成…` (waiting) and `已补上颜色` (color applied).
 * **The log says `提醒事项：没有访问权限` (no Reminders access)**: enable Binsen under *System Settings → Privacy & Security → Reminders*, then run `launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen`.
+
+## How It Works & Project Structure
+
+* **Lightweight & Resident**: `Binsen.app` runs in the background with no Dock icon, started at login by a `LaunchAgent`. It watches the inbox folder via `FSEvents` (with a 2-second fallback poll) so files are processed as soon as they arrive. Failed note creation retries with exponential backoff (2, 4, 8… seconds) until pasted.
+* **Reminders Channel**: Watches the **Binsen** list via `EventKit` (plus an active refresh once a minute), pastes new reminders into Stickies, and marks them completed. Reminders sync over CloudKit so the iPhone uploads them right away, whereas files saved by Shortcuts wait until iCloud Drive chooses to upload them.
+* **On-Demand Cloud Downloads**: A `.txt` just synced from the iPhone may arrive on the Mac as a dataless placeholder. Binsen enables on-demand materialization via `setiopolicy_np` and triggers `brctl download` when needed. File reads happen on a background queue so a slow download never blocks other notes.
+* **Zero-Focus Injection**: Uses the Accessibility API to invoke Stickies' **New Note** menu item (`⌘N` matched by shortcut key, independent of UI language) and write text without activating Stickies. On cold launch it starts Stickies in the background and reuses its initial blank note; without permission, it falls back to `NSPerformService("Make Sticky", …)` and restores focus afterward.
+* **Delivery Receipts**: After adding a reminder, the shortcut checks every 2 seconds whether any incomplete items remain in the **Binsen** list. Once Binsen marks it completed and iCloud syncs back, the iPhone shows `Pasted on your Mac ✓` (or after 15 checks notes that the Mac may be asleep).
+* **Prefix Commands**: Parses leading `!`, `+`, and `#tag` before writing. `+` finds the last note Binsen created (storing its first line so it survives restarts) and appends a new line; colors use Stickies' **Color** menu (`⌘1`–`⌘6`), which requires Stickies to be frontmost for a split second during keyboard/mouse idle.
+* **Placement & Cleanup**: Moves new notes via Accessibility to the first open slot in the top-right corner (starting a second column to the left when full, or cascading once both fill up). Original items are kept for 7 days and then automatically removed from `已处理` and Reminders.
+* **Universal Releases**: On each GitHub Release, GitHub Actions compiles a universal binary (Apple silicon + Intel) and attaches `Binsen.zip`, which the one-line installer downloads.
+
+```text
+Sources/main.swift           Core watcher & Stickies writer (single file, zero dependencies)
+Info.plist                   UI-less background app configuration
+Binsen.entitlements          Entitlements for Developer ID signing & notarization
+Icon/                        App icon (AppIcon.svg source; .icns picked per macOS version)
+shortcuts/                   Signed iPhone "Binsen" shortcuts (one folder per language)
+scripts/shortcuts.py         Generator script for the shortcuts (all localized strings live here)
+scripts/sign-shortcuts.sh    Generates and signs all shortcuts on macOS
+Resources/                   Localized permission prompt strings (InfoPlist.strings)
+install.sh                   Download or build, install, login item & end-to-end self-test
+uninstall.sh                 Removes the app and LaunchAgent
+scripts/package.sh           Builds universal release archives
+.github/workflows/build.yml  Builds on every push and attaches archives on Release
+```
 
 ## License
 
