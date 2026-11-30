@@ -12,7 +12,7 @@ Named after the Japanese word **便箋 (*binsen*, stationery pad)**, Binsen brid
 
 * **Truly Native**: Writes directly into Apple's built-in **Stickies.app**, not a custom floating-window clone.
 * **Zero Interruption**: Never steals window focus while you're typing on your Mac. New notes stack down from the top-right corner of the screen instead of covering the ones you already have. If Stickies isn't running yet, Binsen launches it quietly and reuses its default blank note—leaving zero extra blank notes behind.
-* **Delivery Receipts**: After sending, your iPhone tells you **Pasted to Mac ✓**—or that the Mac seems to be asleep and the note will be pasted when it wakes. Nothing gets lost.
+* **Delivery Receipts**: After sending, your iPhone tells you **Pasted on your Mac ✓**, or that the Mac seems to be asleep and the note will be pasted when it wakes. Nothing gets lost.
 * **Quick Tags**: Start a message with `!` for a pink note, `+` to append to the previous note, or `#work` to color it by tag.
 * **Hands Off Your Clipboard**: Leaves your system pasteboard completely untouched.
 * **Self-Cleaning**: Once pasted, the original text is deleted from iCloud after 7 days.
