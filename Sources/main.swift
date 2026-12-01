@@ -15,7 +15,7 @@ import CoreServices
 import EventKit
 import Foundation
 
-let appVersion = "0.9.0"
+let appVersion = "0.9.1"
 let bundleID = "io.github.qinov5.binsen"
 let stickiesBundleID = "com.apple.Stickies"
 let archiveFolderName = "已处理"
