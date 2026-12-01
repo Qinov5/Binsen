@@ -52,6 +52,13 @@ Si en el escritorio aparecen las notas **«Binsen is connected ✅»** (Binsen c
 >
 > **Sobre la firma**: la versión descargada lleva una firma ad hoc, así que después de cada actualización puede que tengas que volver a conceder el permiso (la prueba del script te avisa y abre los ajustes).
 >
+> **Instalar con Homebrew** (si ya usas Homebrew):
+> ```bash
+> brew install qinov5/tap/binsen
+> binsen setup
+> ```
+> `binsen setup` compila Binsen en tu Mac y hace la misma instalación y las mismas pruebas que el script de arriba (si tienes un certificado `Apple Development`, firma con él y los permisos se conservan entre actualizaciones). Después, actualiza con `binsen update`, consulta el estado con `binsen status` y envía una nota desde el Mac con `binsen send texto`; escribe `binsen` para ver todos los comandos.
+>
 > **Compilar desde el código fuente** (requiere Xcode o las herramientas de línea de comandos, `xcode-select --install`):
 > ```bash
 > git clone https://github.com/Qinov5/Binsen.git && cd Binsen && zsh install.sh
@@ -181,7 +188,7 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh
 ```
 
-(Dentro de la carpeta del proyecto también puedes ejecutar `zsh uninstall.sh`.)
+(Dentro de la carpeta del proyecto también puedes ejecutar `zsh uninstall.sh`; si lo instalaste con Homebrew, `binsen uninstall && brew uninstall binsen`.)
 
 El script solo elimina la app en segundo plano y su inicio automático. **La carpeta de entrada de iCloud, la lista «Binsen» de Recordatorios y todas las notas que ya tienes en el escritorio se conservan.**
 
@@ -206,8 +213,10 @@ scripts/shortcuts.py         script que genera ese atajo (aquí están los texto
 scripts/sign-shortcuts.sh    genera y firma los atajos en el Mac
 Resources/                   textos de los avisos de permisos (InfoPlist.strings por idioma)
 install.sh                   descarga o compilación, instalación, inicio automático y prueba de extremo a extremo (se puede repetir para actualizar)
+binsen                       línea de comandos: tras instalar con Homebrew, configura, muestra el estado, envía notas, actualiza y desinstala
 uninstall.sh                 elimina la app y el servicio de inicio automático
 scripts/package.sh           crea el paquete universal para publicar
+scripts/update-tap.sh        actualiza la fórmula del tap de Homebrew tras publicar una versión
 .github/workflows/build.yml  compila en cada push y adjunta el paquete al publicar un Release
 ```
 

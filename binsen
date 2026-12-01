@@ -1,0 +1,199 @@
+#!/bin/zsh
+# Binsen 命令行。用 Homebrew 安装后，用它完成安装、看状态、更新和卸载：
+#   brew install qinov5/tap/binsen
+#   binsen setup
+#
+# 在项目目录里也能直接用：./binsen status
+
+set -u
+
+HERE=${0:A:h}
+NAME=Binsen
+ID=io.github.qinov5.binsen
+APP="$HOME/Applications/$NAME.app"
+BIN="$APP/Contents/MacOS/$NAME"
+LOG="$HOME/Library/Logs/Binsen.log"
+DOMAIN="gui/$(id -u)"
+
+# 提示语言：BINSEN_LANG 优先，否则看系统首选语言；中文显示中文，其他一律英文（和 install.sh 一样）
+UI=${BINSEN_LANG:-$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2p' | tr -d ' ",' || true)}
+if [[ $UI == zh* ]]; then UI=zh; else UI=en; fi
+t()    { if [[ $UI == zh ]]; then print -r -- "$1"; else print -r -- "$2"; fi }
+ok()   { print -P "%F{green}✓%f $1" }
+warn() { print -P "%F{yellow}!%f $1" }
+fail() { print -P "%F{red}✗%f $1" >&2; exit 1 }
+
+plist_version() { /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1" 2>/dev/null }
+CMD_VERSION=$(plist_version "$HERE/Info.plist")
+APP_VERSION=$(plist_version "$APP/Contents/Info.plist")
+
+# 这个命令是不是 Homebrew 装的（真实路径在 Cellar 里）
+brew_managed() { [[ $HERE == */Cellar/binsen/* ]] }
+
+need_app() {
+  [[ -x "$BIN" ]] || fail "$(t "还没装好 Binsen.app，先运行 binsen setup" "Binsen.app isn't installed yet. Run binsen setup first.")"
+}
+
+usage() {
+  if [[ $UI == zh ]]; then
+    print -r -- "Binsen $CMD_VERSION · 把 iPhone 上的文字贴进 Mac 自带的「便笺」
+
+用法：binsen <命令>
+
+  setup [--download]   安装或更新 Binsen.app、设为登录后自动运行，并自检
+                       （默认在本机编译；--download 改用打包好的版本）
+  status               后台是否在运行、装的版本、最近几行日志
+  send [文字]          像 iPhone 一样发一条到提醒事项「Binsen」，几秒后贴成便笺
+                       （不带文字时读标准输入，例如 pbpaste | binsen send）
+  test [文字]          直接新建一张便笺，用来自检
+  log [-f]             看最近的日志（-f 持续跟随）
+  update               用 Homebrew 升级，有新版本就接着运行 setup
+  uninstall            移除 Binsen.app 和自启服务（提醒事项列表和便笺都保留）
+  version              版本号
+"
+  else
+    print -r -- "Binsen $CMD_VERSION · paste text from your iPhone into the Mac's built-in Stickies
+
+Usage: binsen <command>
+
+  setup [--download]   Install or update Binsen.app, start it at login, and run the self-tests
+                       (builds on this Mac by default; --download uses the prebuilt app)
+  status               Whether it's running, which version is installed, the last few log lines
+  send [text]          Add an item to the Binsen Reminders list, like the iPhone does; it becomes a note
+                       in a few seconds (reads stdin when no text is given, e.g. pbpaste | binsen send)
+  test [text]          Create a note directly, as a self-test
+  log [-f]             Show the recent log (-f to follow)
+  update               Upgrade with Homebrew, then run setup if there's a new version
+  uninstall            Remove Binsen.app and the login item (your Reminders list and notes stay)
+  version              Show the version
+"
+  fi
+}
+
+cmd_setup() {
+  [[ -f "$HERE/install.sh" ]] || fail "$(t "找不到 install.sh：$HERE" "install.sh not found in $HERE")"
+  BINSEN_RERUN="binsen setup" exec zsh "$HERE/install.sh" "$@"
+}
+
+cmd_status() {
+  print -r -- "$(t "命令" "Command")    $CMD_VERSION  ($HERE)"
+  if [[ -n "$APP_VERSION" ]]; then
+    print -r -- "$(t "已安装" "Installed")  $APP_VERSION  ($APP)"
+  else
+    warn "$(t "还没装好 Binsen.app，运行 binsen setup" "Binsen.app isn't installed. Run binsen setup")"
+  fi
+
+  local info pid
+  info=$(launchctl print "$DOMAIN/$ID" 2>/dev/null || true)
+  if [[ $info == *"state = running"* ]]; then
+    pid=$(print -r -- "$info" | awk '/^\tpid = / {print $3; exit}')
+    ok "$(t "后台正在运行" "Running in the background")${pid:+ (pid $pid)}"
+  elif [[ -n $info ]]; then
+    warn "$(t "已设为自启，但现在没在运行。重启：launchctl kickstart -k $DOMAIN/$ID" \
+             "Set to start at login but not running now. Restart it: launchctl kickstart -k $DOMAIN/$ID")"
+  elif [[ -n "$APP_VERSION" ]]; then
+    warn "$(t "没有设为自启。运行 binsen setup" "Not set to start at login. Run binsen setup")"
+  fi
+
+  if [[ -n "$APP_VERSION" && -n "$CMD_VERSION" && "$APP_VERSION" != "$CMD_VERSION" ]]; then
+    warn "$(t "装的是 $APP_VERSION，命令是 $CMD_VERSION。运行 binsen setup 更新" \
+             "Installed $APP_VERSION, command is $CMD_VERSION. Run binsen setup to update")"
+  fi
+
+  if [[ -f "$LOG" ]]; then
+    print
+    print -r -- "$(t "最近日志" "Recent log") ($LOG)"
+    tail -n 5 "$LOG"
+  fi
+}
+
+cmd_send() {
+  need_app
+  local text="$*"
+  if [[ -z "$text" && ! -t 0 ]]; then
+    text=$(cat)
+  fi
+  [[ -n "${text//[[:space:]]/}" ]] || fail "$(t "没有内容。用法：binsen send 文字" "Nothing to send. Usage: binsen send <text>")"
+  local out
+  if out=$("$BIN" --remind "$text" 2>&1); then
+    ok "$(t "已发到提醒事项「Binsen」，几秒后贴成便笺" "Added to the Binsen Reminders list; it becomes a note in a few seconds")"
+  else
+    print -r -- "$out" | grep -v '^FAILED$' >&2
+    fail "$(t "没发出去" "Couldn't send it")"
+  fi
+}
+
+cmd_test() {
+  need_app
+  local text="$*"
+  [[ -n "$text" ]] || text="$(t "Binsen 自检" "Binsen self-test") $(date '+%m-%d %H:%M')"
+  if "$BIN" --test "$text" >/dev/null; then
+    ok "$(t "已新建便笺" "Created a note")"
+  else
+    fail "$(t "新建便笺失败，看看日志：binsen log" "Couldn't create a note. Check the log: binsen log")"
+  fi
+}
+
+cmd_log() {
+  [[ -f "$LOG" ]] || fail "$(t "还没有日志：$LOG" "No log yet: $LOG")"
+  if [[ ${1:-} == -f ]]; then
+    exec tail -n 20 -f "$LOG"
+  fi
+  tail -n "${1:-30}" "$LOG"
+}
+
+cmd_update() {
+  if brew_managed; then
+    command -v brew >/dev/null 2>&1 || fail "$(t "找不到 brew" "brew not found")"
+    brew upgrade binsen || fail "$(t "brew upgrade 没成功" "brew upgrade failed")"
+    local next="$(brew --prefix)/bin/binsen" new
+    new=$("$next" version --plain 2>/dev/null)
+    if [[ -n "$new" && "$new" == "$APP_VERSION" ]]; then
+      ok "$(t "已经是最新版本 $new" "Already up to date ($new)")"
+      return
+    fi
+    exec "$next" setup
+  elif [[ -d "$HERE/.git" ]]; then
+    git -C "$HERE" pull --ff-only || fail "$(t "git pull 没成功" "git pull failed")"
+    BINSEN_RERUN="binsen setup" exec zsh "$HERE/install.sh"
+  else
+    fail "$(t "这个 binsen 不是用 Homebrew 装的。更新方法见 https://github.com/Qinov5/Binsen" \
+              "This binsen wasn't installed with Homebrew. See https://github.com/Qinov5/Binsen for how to update")"
+  fi
+}
+
+cmd_uninstall() {
+  [[ -f "$HERE/uninstall.sh" ]] || fail "$(t "找不到 uninstall.sh：$HERE" "uninstall.sh not found in $HERE")"
+  zsh "$HERE/uninstall.sh" || exit 1
+  if brew_managed; then
+    print -r -- "$(t "binsen 命令本身用 brew uninstall binsen 删除。" "To remove the binsen command itself: brew uninstall binsen")"
+  fi
+}
+
+cmd_version() {
+  if [[ ${1:-} == --plain ]]; then
+    print -r -- "$CMD_VERSION"
+    return
+  fi
+  print -r -- "Binsen $CMD_VERSION"
+  if [[ -n "$APP_VERSION" && "$APP_VERSION" != "$CMD_VERSION" ]]; then
+    print -r -- "$(t "（已安装的 Binsen.app 是 $APP_VERSION，运行 binsen setup 更新）" \
+                     "(the installed Binsen.app is $APP_VERSION; run binsen setup to update)")"
+  fi
+}
+
+[[ $# -gt 0 ]] || { usage; exit 0 }
+sub=$1
+shift
+case $sub in
+  setup|install)        cmd_setup "$@" ;;
+  status)               cmd_status ;;
+  send)                 cmd_send "$@" ;;
+  test)                 cmd_test "$@" ;;
+  log|logs)             cmd_log "$@" ;;
+  update|upgrade)       cmd_update ;;
+  uninstall)            cmd_uninstall ;;
+  version|--version|-v) cmd_version "$@" ;;
+  help|--help|-h)       usage ;;
+  *) usage >&2; fail "$(t "不认识的命令：$sub" "Unknown command: $sub")" ;;
+esac

@@ -7,6 +7,8 @@
 #     zsh install.sh
 #   在项目目录里也想用打包好的版本：
 #     zsh install.sh --download
+#   用 Homebrew 安装时，由 binsen setup 运行本脚本：
+#     brew install qinov5/tap/binsen && binsen setup
 #
 #   提示语言跟随系统：系统首选语言是中文就显示中文，其他显示英文。也可以指定：
 #     curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | BINSEN_LANG=en zsh
@@ -36,6 +38,13 @@ UI=${BINSEN_LANG:-$(defaults read -g AppleLanguages 2>/dev/null | sed -n '2p' | 
 if [[ $UI == zh* ]]; then UI=zh; else UI=en; fi
 t() { if [[ $UI == zh ]]; then print -rn -- "$1"; else print -rn -- "$2"; fi }
 
+# 提示里让用户「重新运行」的命令：通过 binsen setup 运行（Homebrew 安装）时写成 binsen setup
+if [[ -n ${BINSEN_RERUN:-} ]]; then
+  RERUN_ZH="重新运行 $BINSEN_RERUN"; RERUN_EN="run $BINSEN_RERUN again"; DOWNLOAD_CMD="$BINSEN_RERUN --download"
+else
+  RERUN_ZH="重跑本脚本"; RERUN_EN="run this script again"; DOWNLOAD_CMD="zsh install.sh --download"
+fi
+
 step() { print -P "\n%B$1%b" }
 ok()   { print -P "%F{green}✓%f $1" }
 warn() { print -P "%F{yellow}!%f $1" }
@@ -50,8 +59,8 @@ check_paste_path() {
              "Binsen can't control Stickies yet, so it used the fallback (Stickies comes to the front, and you may get an extra blank note if Stickies wasn't open).")"
     print -r -- "$(t "  授权方法：在弹出的窗口里点 Choose Apps，只添加「便笺 / Stickies」，右边选 At Any Time；" \
                      "  To allow it: in the prompt, click Choose Apps, add only Stickies, and choose At Any Time;")"
-    print -r -- "$(t "  或到 系统设置 → 隐私与安全性 → System & App Protection Override（旧版系统叫「辅助功能」）里给 Binsen 授权。授权后重跑本脚本。" \
-                     "  or allow Binsen in System Settings → Privacy & Security → System & App Protection Override (Accessibility on older macOS). Then run this script again.")"
+    print -r -- "$(t "  或到 系统设置 → 隐私与安全性 → System & App Protection Override（旧版系统叫「辅助功能」）里给 Binsen 授权。授权后$RERUN_ZH。" \
+                     "  or allow Binsen in System Settings → Privacy & Security → System & App Protection Override (Accessibility on older macOS). Then $RERUN_EN.")"
     open "x-apple.systempreferences:com.apple.preference.security" 2>/dev/null || true
   fi
   sleep 2.5
@@ -68,10 +77,11 @@ check_paste_path() {
 step "$(t "1/6 准备 Binsen.app" "1/6 Preparing Binsen.app")"
 if [[ -f "$HERE/Sources/main.swift" && " $* " != *" --download "* ]]; then
   # 从源码编译
-  xcrun --find swiftc >/dev/null 2>&1 || fail "$(t "找不到 Swift 编译器。先运行 xcode-select --install，或者改用打包好的版本：zsh install.sh --download" \
-                                                 "Swift compiler not found. Run xcode-select --install first, or use the prebuilt app: zsh install.sh --download")"
-  BUILD="$HERE/build/$NAME.app"
-  rm -rf "$HERE/build"
+  xcrun --find swiftc >/dev/null 2>&1 || fail "$(t "找不到 Swift 编译器。先运行 xcode-select --install，或者改用打包好的版本：$DOWNLOAD_CMD" \
+                                                 "Swift compiler not found. Run xcode-select --install first, or use the prebuilt app: $DOWNLOAD_CMD")"
+  # 编译到临时目录：通过 Homebrew 运行时，项目文件在 Homebrew 的目录里，不往那里写东西
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/binsen.XXXXXX")
+  BUILD="$WORK/$NAME.app"
   mkdir -p "$BUILD/Contents/MacOS" "$BUILD/Contents/Resources"
   xcrun swiftc -O -swift-version 5 -o "$BUILD/Contents/MacOS/$NAME" "$HERE/Sources/main.swift"
   cp "$HERE/Info.plist" "$BUILD/Contents/Info.plist"
@@ -107,7 +117,7 @@ else
     SIGNED=$(t "临时签名，每次更新后需要重新打开辅助功能开关" "ad-hoc signed; turn Binsen's Accessibility switch back on after each update")
   fi
 fi
-ok "$("$BUILD/Contents/MacOS/$NAME" --version) · $SIGNED"
+ok "$("$BUILD/Contents/MacOS/$NAME" --version 2>/dev/null) · $SIGNED"
 
 step "$(t "2/6 安装到 ~/Applications" "2/6 Installing to ~/Applications")"
 launchctl bootout "$DOMAIN/$ID" 2>/dev/null || true
@@ -177,8 +187,8 @@ if (( FILES_CHANNEL )); then
       fail "$(t "新建便笺没问题，但后台没处理收件箱，多半是 iCloud 文件夹的访问权限。最近日志：" \
                "Creating notes works, but the background app didn't process the inbox, most likely an iCloud folder access issue. Recent log:")\n$(tail -5 "$LOG" 2>/dev/null)"
     else
-      fail "$(t "新建便笺失败。请到 系统设置 → 隐私与安全性 → 辅助功能，允许 Binsen，然后重跑本脚本。最近日志：" \
-               "Couldn't create a note. Allow Binsen in System Settings → Privacy & Security → Accessibility, then run this script again. Recent log:")\n$(tail -5 "$LOG" 2>/dev/null)"
+      fail "$(t "新建便笺失败。请到 系统设置 → 隐私与安全性 → 辅助功能，允许 Binsen，然后$RERUN_ZH。最近日志：" \
+               "Couldn't create a note. Allow Binsen in System Settings → Privacy & Security → Accessibility, then $RERUN_EN. Recent log:")\n$(tail -5 "$LOG" 2>/dev/null)"
     fi
   fi
 
@@ -207,8 +217,8 @@ if "$BIN" --remind "$REMIND" >/dev/null 2>&1; then
              "Added a reminder to the Binsen list, but it wasn't pasted within 20 seconds. Check the log: tail -20 $LOG")"
   fi
 else
-  warn "$(t "提醒事项通道还没开：到 系统设置 → 隐私与安全性 → 提醒事项，打开 Binsen，然后重跑本脚本。" \
-           "The Reminders channel isn't on yet. Turn on Binsen in System Settings → Privacy & Security → Reminders, then run this script again.")"
+  warn "$(t "提醒事项通道还没开：到 系统设置 → 隐私与安全性 → 提醒事项，打开 Binsen，然后$RERUN_ZH。" \
+           "The Reminders channel isn't on yet. Turn on Binsen in System Settings → Privacy & Security → Reminders, then $RERUN_EN.")"
   open "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders" 2>/dev/null || true
 fi
 

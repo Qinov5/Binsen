@@ -52,6 +52,13 @@ Xcode のインストールもビルドも不要です。インストールス�
 >
 > **署名について**：ダウンロード版はアドホック署名のため、アップデートのたびに許可し直す必要がある場合があります（セルフチェックで案内し、設定画面を開きます）。
 >
+> **Homebrew でインストールする場合**（Homebrew を使っている方向け）：
+> ```bash
+> brew install qinov5/tap/binsen
+> binsen setup
+> ```
+> `binsen setup` がこの Mac で Binsen をビルドし、上と同じインストールとセルフチェックを行います（`Apple Development` 証明書があればそれで署名するので、アップデート後も許可が保持されます）。以後は `binsen update` で更新、`binsen status` で動作状況を確認、`binsen send テキスト` で Mac から直接 1 件送れます。`binsen` と入力するとすべてのコマンドが表示されます。
+>
 > **ソースからビルドする場合**（Xcode またはコマンドラインツールが必要：`xcode-select --install`）：
 > ```bash
 > git clone https://github.com/Qinov5/Binsen.git && cd Binsen && zsh install.sh
@@ -180,7 +187,7 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh
 ```
 
-（プロジェクトのフォルダでは `zsh uninstall.sh` でも構いません。）
+（プロジェクトのフォルダでは `zsh uninstall.sh` でも構いません。Homebrew でインストールした場合は `binsen uninstall && brew uninstall binsen`。）
 
 アンインストールで削除されるのは、バックグラウンドアプリと自動起動の設定だけです。**iCloud の受信フォルダ、リマインダーの「Binsen」リスト、デスクトップにある既存のメモはすべてそのまま残ります。**
 
@@ -205,8 +212,10 @@ scripts/shortcuts.py         上のショートカットを生成するスクリ
 scripts/sign-shortcuts.sh    Mac 上でショートカットを生成して署名
 Resources/                   権限ダイアログの説明文（各言語の InfoPlist.strings）
 install.sh                   ダウンロードまたはビルド、インストール、自動起動、エンドツーエンドのセルフチェック（繰り返し実行して更新可能）
+binsen                       コマンドライン：Homebrew でインストールした後のセットアップ、状態確認、送信、更新、アンインストール
 uninstall.sh                 App と自動起動サービスを削除
 scripts/package.sh           配布用のユニバーサル版パッケージを作成
+scripts/update-tap.sh        新しいバージョンの公開後に Homebrew tap の formula を更新
 .github/workflows/build.yml  プッシュのたびにビルドを確認し、Release 公開時にパッケージを添付
 ```
 

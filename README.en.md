@@ -50,6 +50,13 @@ No Xcode, no compiling. The installer downloads a prebuilt universal Binsen into
 >
 > The downloaded build is ad-hoc signed, so after an update you may need to grant permission again (the self-test tells you and opens System Settings).
 >
+> **Install with Homebrew** instead:
+> ```bash
+> brew install qinov5/tap/binsen
+> binsen setup
+> ```
+> `binsen setup` builds Binsen on your Mac and runs the same install and self-tests as above (it signs with your `Apple Development` certificate if you have one, so permissions survive updates). Later, update with `binsen update`, check on it with `binsen status`, and send a note from the Mac with `binsen send "text"`. Run `binsen` to see every command.
+>
 > **Build from source** instead (needs Xcode or the Command Line Tools, `xcode-select --install`):
 > ```bash
 > git clone https://github.com/Qinov5/Binsen.git && cd Binsen && zsh install.sh
@@ -116,7 +123,7 @@ They can be combined, e.g. `! #work …` or `+ #study …`. A plus sign followed
 
 * **Logs**: `tail -20 ~/Library/Logs/Binsen.log`
 * **Update**: run the install command again (from source: `git pull && zsh install.sh`)
-* **Uninstall**: `curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh`, or `zsh uninstall.sh` in the project folder *(your inbox folder, the Binsen reminders list and existing Stickies remain untouched)*
+* **Uninstall**: `curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh`, or `zsh uninstall.sh` in the project folder, or `binsen uninstall && brew uninstall binsen` if you installed with Homebrew *(your inbox folder, the Binsen reminders list and existing Stickies remain untouched)*
 
 ## Settings
 
@@ -182,8 +189,10 @@ scripts/shortcuts.py         Generator script for the shortcuts (all localized s
 scripts/sign-shortcuts.sh    Generates and signs all shortcuts on macOS
 Resources/                   Localized permission prompt strings (InfoPlist.strings)
 install.sh                   Download or build, install, login item & end-to-end self-test
+binsen                       Command line: setup, status, send, update and uninstall after a Homebrew install
 uninstall.sh                 Removes the app and LaunchAgent
 scripts/package.sh           Builds universal release archives
+scripts/update-tap.sh        Updates the Homebrew tap formula after a release
 .github/workflows/build.yml  Builds on every push and attaches archives on Release
 ```
 

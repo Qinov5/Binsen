@@ -51,6 +51,13 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 >
 > **关于签名**：下载的安装包是临时签名，每次更新后可能需要重新授权一次（脚本自检时会提示并打开设置页）。
 >
+> **用 Homebrew 安装**（适合已经装了 Homebrew 的用户）：
+> ```bash
+> brew install qinov5/tap/binsen
+> binsen setup
+> ```
+> `binsen setup` 会在本机编译 Binsen，然后完成和上面一样的安装与自检（有 `Apple Development` 证书时优先用它签名，更新后不丢授权）。以后用 `binsen update` 更新，`binsen status` 查看运行状态，`binsen send 文字` 从 Mac 上直接发一条；输入 `binsen` 可以看到全部命令。
+>
 > **从源码编译**（需要 Xcode 或命令行工具，`xcode-select --install`）：
 > ```bash
 > git clone https://github.com/Qinov5/Binsen.git && cd Binsen && zsh install.sh
@@ -177,7 +184,7 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh
 ```
 
-（在项目目录里也可以直接运行 `zsh uninstall.sh`。）
+（在项目目录里也可以直接运行 `zsh uninstall.sh`；用 Homebrew 安装的运行 `binsen uninstall && brew uninstall binsen`。）
 
 卸载脚本仅移除后台应用与自启配置，**iCloud 收件箱文件夹、提醒事项里的「Binsen」列表及桌面已有的全部便笺均会完整保留**。
 
@@ -202,8 +209,10 @@ scripts/shortcuts.py         上面这个快捷指令的生成脚本（各语言
 scripts/sign-shortcuts.sh    在 Mac 上生成并签名快捷指令
 Resources/                   系统权限弹窗的说明文字（各语言的 InfoPlist.strings）
 install.sh                   下载或编译、安装、自启与端到端自检（支持幂等更新）
+binsen                       命令行：Homebrew 安装后用它安装、看状态、发便笺、更新和卸载
 uninstall.sh                 清理应用与自启服务
 scripts/package.sh           打包发布用的通用安装包
+scripts/update-tap.sh        发布新版本后更新 Homebrew tap 里的 formula
 .github/workflows/build.yml  每次推送都编译一遍；发布 Release 时自动挂上安装包
 ```
 
