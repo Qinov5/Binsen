@@ -53,7 +53,8 @@ curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | zsh
 >
 > **用 Homebrew 安装**（适合已经装了 Homebrew 的用户）：
 > ```bash
-> brew install qinov5/tap/binsen
+> brew tap qinov5/binsen https://github.com/Qinov5/Binsen
+> brew install qinov5/binsen/binsen
 > binsen setup
 > ```
 > `binsen setup` 会在本机编译 Binsen，然后完成和上面一样的安装与自检（有 `Apple Development` 证书时优先用它签名，更新后不丢授权）。以后用 `binsen update` 更新，`binsen status` 查看运行状态，`binsen send 文字` 从 Mac 上直接发一条；输入 `binsen` 可以看到全部命令。
@@ -184,7 +185,7 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh
 ```
 
-（在项目目录里也可以直接运行 `zsh uninstall.sh`；用 Homebrew 安装的运行 `binsen uninstall && brew uninstall binsen`。）
+（在项目目录里也可以直接运行 `zsh uninstall.sh`；用 Homebrew 安装的运行 `binsen uninstall && brew uninstall binsen && brew untap qinov5/binsen`。）
 
 卸载脚本仅移除后台应用与自启配置，**iCloud 收件箱文件夹、提醒事项里的「Binsen」列表及桌面已有的全部便笺均会完整保留**。
 
@@ -212,7 +213,8 @@ install.sh                   下载或编译、安装、自启与端到端自检
 binsen                       命令行：Homebrew 安装后用它安装、看状态、发便笺、更新和卸载
 uninstall.sh                 清理应用与自启服务
 scripts/package.sh           打包发布用的通用安装包
-scripts/update-tap.sh        发布新版本后更新 Homebrew tap 里的 formula
+scripts/update-formula.sh    发布新版本后更新 Homebrew formula
+Formula/binsen.rb            Homebrew formula（这个仓库本身就是 Homebrew tap）
 .github/workflows/build.yml  每次推送都编译一遍；发布 Release 时自动挂上安装包
 ```
 

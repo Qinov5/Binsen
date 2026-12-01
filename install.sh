@@ -8,7 +8,8 @@
 #   在项目目录里也想用打包好的版本：
 #     zsh install.sh --download
 #   用 Homebrew 安装时，由 binsen setup 运行本脚本：
-#     brew install qinov5/tap/binsen && binsen setup
+#     brew tap qinov5/binsen https://github.com/Qinov5/Binsen
+#     brew install qinov5/binsen/binsen && binsen setup
 #
 #   提示语言跟随系统：系统首选语言是中文就显示中文，其他显示英文。也可以指定：
 #     curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/install.sh | BINSEN_LANG=en zsh

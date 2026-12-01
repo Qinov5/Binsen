@@ -54,7 +54,8 @@ Xcode のインストールもビルドも不要です。インストールス�
 >
 > **Homebrew でインストールする場合**（Homebrew を使っている方向け）：
 > ```bash
-> brew install qinov5/tap/binsen
+> brew tap qinov5/binsen https://github.com/Qinov5/Binsen
+> brew install qinov5/binsen/binsen
 > binsen setup
 > ```
 > `binsen setup` がこの Mac で Binsen をビルドし、上と同じインストールとセルフチェックを行います（`Apple Development` 証明書があればそれで署名するので、アップデート後も許可が保持されます）。以後は `binsen update` で更新、`binsen status` で動作状況を確認、`binsen send テキスト` で Mac から直接 1 件送れます。`binsen` と入力するとすべてのコマンドが表示されます。
@@ -187,7 +188,7 @@ launchctl kickstart -k gui/$(id -u)/io.github.qinov5.binsen
 curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh
 ```
 
-（プロジェクトのフォルダでは `zsh uninstall.sh` でも構いません。Homebrew でインストールした場合は `binsen uninstall && brew uninstall binsen`。）
+（プロジェクトのフォルダでは `zsh uninstall.sh` でも構いません。Homebrew でインストールした場合は `binsen uninstall && brew uninstall binsen && brew untap qinov5/binsen`。）
 
 アンインストールで削除されるのは、バックグラウンドアプリと自動起動の設定だけです。**iCloud の受信フォルダ、リマインダーの「Binsen」リスト、デスクトップにある既存のメモはすべてそのまま残ります。**
 
@@ -215,7 +216,8 @@ install.sh                   ダウンロードまたはビルド、インスト
 binsen                       コマンドライン：Homebrew でインストールした後のセットアップ、状態確認、送信、更新、アンインストール
 uninstall.sh                 App と自動起動サービスを削除
 scripts/package.sh           配布用のユニバーサル版パッケージを作成
-scripts/update-tap.sh        新しいバージョンの公開後に Homebrew tap の formula を更新
+scripts/update-formula.sh    新しいバージョンの公開後に Homebrew formula を更新
+Formula/binsen.rb            Homebrew formula（このリポジトリ自体が Homebrew tap）
 .github/workflows/build.yml  プッシュのたびにビルドを確認し、Release 公開時にパッケージを添付
 ```
 

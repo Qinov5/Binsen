@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Binsen 命令行。用 Homebrew 安装后，用它完成安装、看状态、更新和卸载：
-#   brew install qinov5/tap/binsen
+#   brew tap qinov5/binsen https://github.com/Qinov5/Binsen
+#   brew install qinov5/binsen/binsen
 #   binsen setup
 #
 # 在项目目录里也能直接用：./binsen status

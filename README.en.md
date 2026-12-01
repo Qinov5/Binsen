@@ -52,7 +52,8 @@ No Xcode, no compiling. The installer downloads a prebuilt universal Binsen into
 >
 > **Install with Homebrew** instead:
 > ```bash
-> brew install qinov5/tap/binsen
+> brew tap qinov5/binsen https://github.com/Qinov5/Binsen
+> brew install qinov5/binsen/binsen
 > binsen setup
 > ```
 > `binsen setup` builds Binsen on your Mac and runs the same install and self-tests as above (it signs with your `Apple Development` certificate if you have one, so permissions survive updates). Later, update with `binsen update`, check on it with `binsen status`, and send a note from the Mac with `binsen send "text"`. Run `binsen` to see every command.
@@ -123,7 +124,7 @@ They can be combined, e.g. `! #work …` or `+ #study …`. A plus sign followed
 
 * **Logs**: `tail -20 ~/Library/Logs/Binsen.log`
 * **Update**: run the install command again (from source: `git pull && zsh install.sh`)
-* **Uninstall**: `curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh`, or `zsh uninstall.sh` in the project folder, or `binsen uninstall && brew uninstall binsen` if you installed with Homebrew *(your inbox folder, the Binsen reminders list and existing Stickies remain untouched)*
+* **Uninstall**: `curl -fsSL https://raw.githubusercontent.com/Qinov5/Binsen/main/uninstall.sh | zsh`, or `zsh uninstall.sh` in the project folder, or `binsen uninstall && brew uninstall binsen && brew untap qinov5/binsen` if you installed with Homebrew *(your inbox folder, the Binsen reminders list and existing Stickies remain untouched)*
 
 ## Settings
 
@@ -192,7 +193,8 @@ install.sh                   Download or build, install, login item & end-to-end
 binsen                       Command line: setup, status, send, update and uninstall after a Homebrew install
 uninstall.sh                 Removes the app and LaunchAgent
 scripts/package.sh           Builds universal release archives
-scripts/update-tap.sh        Updates the Homebrew tap formula after a release
+scripts/update-formula.sh    Updates the Homebrew formula after a release
+Formula/binsen.rb            Homebrew formula (this repo is the tap)
 .github/workflows/build.yml  Builds on every push and attaches archives on Release
 ```
 
