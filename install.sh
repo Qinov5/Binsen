@@ -92,7 +92,9 @@ if [[ -f "$HERE/Sources/main.swift" && " $* " != *" --download "* ]]; then
   if (( MAJOR >= 26 )); then ICON=AppIcon.icns; else ICON=AppIcon-legacy.icns; fi
   cp "$HERE/Icon/$ICON" "$BUILD/Contents/Resources/AppIcon.icns"
   # 有开发者证书就用证书签名：以后更新时「辅助功能」授权不会失效；没有就用临时签名
-  IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')
+  # 跳过已吊销的证书（find-identity -v 照样会列出来，后面标着 CSSMERR_TP_CERT_REVOKED）：
+  # 用吊销的证书签名，系统重启后会把 Binsen 当成恶意软件移走
+  IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep -v CSSMERR | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')
   if [[ -n "$IDENTITY" ]] && codesign --force --sign "$IDENTITY" --identifier "$ID" "$BUILD" >/dev/null 2>&1; then
     SIGNED=$(t "开发者证书签名，更新后辅助功能授权会保留" "signed with your developer certificate; permissions survive updates")
   else
